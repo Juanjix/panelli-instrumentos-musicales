@@ -6,6 +6,13 @@ Storefront de demostración para una tienda de instrumentos de Bahía Blanca. No
 
 La administración de demostración está en `/admin`. Es pública y no es un panel seguro. Los cambios (productos, precios, stock, importaciones) se guardan solo en el navegador de quien los hace y se ven en la tienda de ese mismo navegador. «Restablecer datos de demostración» vuelve al catálogo original.
 
+## Demo
+
+- Guía para presentarla: [`docs/DEMO_GUIDE.md`](docs/DEMO_GUIDE.md).
+- Repositorio: https://github.com/Juanjix/panelli-instrumentos-musicales
+- Deploy: Vercel con la configuración por defecto de Next.js, Node 22 y pnpm fijado en `packageManager`. No necesita variables de entorno. Se recomienda activar Deployment Protection.
+- El sitio pide no ser indexado (metadata, `robots.txt` y encabezado `X-Robots-Tag`). Eso no restringe el acceso.
+
 ## Desarrollo
 
 ```bash

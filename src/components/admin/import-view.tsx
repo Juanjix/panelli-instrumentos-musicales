@@ -382,7 +382,7 @@ function Preview({
       )}
 
       <div role="alert" className="empty:hidden">
-        {saveError && <p className="mt-4 border-l-2 border-copper-text py-1 pl-3 text-[0.875rem]">{saveError}</p>}
+        {saveError && <p className="mt-4 border-l-2 border-copper-text py-1 pl-3 text-[0.875rem]" role="alert" data-testid="import-save-error">{saveError}</p>}
       </div>
       <div className="mt-6 flex flex-wrap gap-3 border-t border-ink pt-5">
         <button type="button" onClick={onConfirm} disabled={!plan.canApply} className={BTN_PRIMARY} data-testid="import-confirm">

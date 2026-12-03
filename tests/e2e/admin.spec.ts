@@ -266,3 +266,78 @@ test("3,000-row import: timings and storage", async ({ page }, info) => {
   await expect(page.getByTestId("import-preview").locator('[data-summary="unchanged"]')).toContainText("3000");
   console.log(`[import-3000-xlsx] preview ${Date.now() - t3} ms`);
 });
+
+test.describe("import safety (RFC-005 audit)", () => {
+  test("a stale preview is not applied after the catalogue changed", async ({ page, context }) => {
+    await importFile(page, "ejemplo-valido.csv");
+    // Another tab changes the catalogue while the preview is open.
+    const other = await context.newPage();
+    await other.goto("/admin/inventario");
+    await other.getByLabel("Stock de PNL-0003").fill("9");
+    await other.getByRole("button", { name: /Guardar cambios \(1\)/ }).click();
+    await expect(other.getByTestId("inventory-message")).toContainText("Guardamos");
+    await page.getByTestId("import-confirm").click();
+    await expect(page.getByTestId("import-save-error")).toContainText("El catálogo cambió");
+    expect((await overlay(page)).map((p) => p.sku)).toEqual(["PNL-0003"]);
+  });
+
+  test("a storage write failure leaves the catalogue unchanged and can be retried", async ({ page }) => {
+    await importFile(page, "ejemplo-valido.csv");
+    await page.evaluate(() => {
+      const original = Storage.prototype.setItem;
+      Storage.prototype.setItem = function () {
+        throw new DOMException("quota", "QuotaExceededError");
+      };
+      (window as unknown as { restoreSetItem: () => void }).restoreSetItem = () => {
+        Storage.prototype.setItem = original;
+      };
+    });
+    await page.getByTestId("import-confirm").click();
+    await expect(page.getByTestId("import-save-error")).toContainText("No se pudo guardar");
+    expect(await overlay(page)).toEqual([]);
+    await page.evaluate(() => (window as unknown as { restoreSetItem: () => void }).restoreSetItem());
+    await confirmImport(page);
+    expect((await overlay(page)).length).toBe(7);
+  });
+
+  test("large imports paginate in the storefront", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "one run is enough");
+    await importFile(page, "catalogo-3000.csv");
+    await confirmImport(page);
+    await page.goto("/productos?q=serie+l");
+    await expect(page.getByText("Página 1 de 63")).toBeVisible();
+    await page.getByRole("link", { name: "Siguiente" }).click();
+    await expect(page).toHaveURL(/pagina=2/);
+    await expect(page.getByText("Página 2 de 63")).toBeVisible();
+  });
+});
+
+test("variant management and restore reach the storefront", async ({ page }) => {
+  const errors = trackErrors(page);
+  await page.goto("/admin/productos/pnl-0001");
+  await expect(page.getByTestId("variant-row")).toHaveCount(3);
+  await page.getByRole("button", { name: "Agregar variante" }).click();
+  await page.locator("#v-3-label").fill("Edición Demo");
+  await page.locator("#v-3-sku").fill("DEMO-VAR-4");
+  await page.locator("#v-3-price").fill("2100000");
+  await page.locator("#v-3-stock").fill("2");
+  await page.getByRole("button", { name: "Quitar variante 3" }).click(); // Black, sold out
+  await expect(page.getByTestId("variant-row")).toHaveCount(3);
+  await page.getByRole("button", { name: "Guardar cambios" }).first().click();
+  await expect(page.getByTestId("editor-message")).toContainText("Cambios guardados");
+
+  await page.goto("/productos/fender-player-ii-stratocaster");
+  await expect(page.locator("label[title='Edición Demo']")).toBeVisible();
+  await expect(page.locator("label[title='Black']")).toHaveCount(0);
+  await page.locator("label[title='Edición Demo']").click();
+  await expect(page.getByTestId("product-price")).toHaveText(/2\.100\.000/);
+
+  // Archive, then restore.
+  await page.goto("/admin/productos");
+  await page.getByPlaceholder("Buscar por nombre, modelo o SKU").fill("PNL-0001");
+  await page.getByRole("button", { name: "Archivar Fender Player II Stratocaster" }).first().click();
+  await page.getByRole("button", { name: "Restaurar Fender Player II Stratocaster" }).first().click();
+  await page.goto("/productos/fender-player-ii-stratocaster");
+  await expect(page.getByRole("button", { name: "Agregar al carrito" })).toBeVisible();
+  expect(errors).toEqual([]);
+});

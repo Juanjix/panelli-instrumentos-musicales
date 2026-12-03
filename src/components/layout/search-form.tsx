@@ -13,7 +13,7 @@ export function SearchForm({ id, className = "" }: { id: string; className?: str
         autoComplete="off"
         enterKeyHint="search"
         placeholder="Buscá por marca, modelo o categoría"
-        className="h-11 w-full border border-ink bg-paper pr-12 pl-4 text-[0.9375rem] placeholder:text-stone focus:outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper-text [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full border border-ink bg-paper pr-12 pl-4 text-[0.9375rem] placeholder:text-stone focus:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper-text [&::-webkit-search-cancel-button]:hidden"
       />
       <button
         type="submit"

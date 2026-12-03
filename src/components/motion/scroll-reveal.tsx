@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { gsap, markDone, markMotionReady, MQ, ScrollTrigger } from "./gsap";
+import { createMotionIsland, gsap, markDone, MQ, ScrollTrigger } from "./gsap";
 
 /**
  * Scroll-triggered reveals for server-rendered content. Each variant has its
@@ -39,7 +39,7 @@ export function ScrollReveal({
     if (!root) return;
     const items = Array.from(root.querySelectorAll<HTMLElement>("[data-anim]:not([data-anim-done])"));
     const masks = Array.from(root.querySelectorAll<HTMLElement>("[data-anim-mask]:not([data-anim-done])"));
-    const mm = gsap.matchMedia();
+    const mm = createMotionIsland(root);
 
     mm.add(MQ.motion, () => {
       if (!items.length && !masks.length) return;
@@ -93,12 +93,12 @@ export function ScrollReveal({
       });
     });
 
-    markMotionReady();
+    mm.ready();
     return () => mm.revert();
   }, [variant]);
 
   return (
-    <Tag ref={ref} className={className}>
+    <Tag ref={ref} className={className} data-motion-island="">
       {children}
     </Tag>
   );

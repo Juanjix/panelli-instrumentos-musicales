@@ -35,5 +35,8 @@
     "typescript": "5.9.3",
     "write-excel-file": "4.1.1"
   },
-  "packageManager": "pnpm@10.28.0"
+  "packageManager": "pnpm@10.28.0",
+  "engines": {
+    "node": "22.x"
+  }
 }

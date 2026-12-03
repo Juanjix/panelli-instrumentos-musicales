@@ -1,7 +1,7 @@
 "use client";
 
 import { useLayoutEffect, useRef } from "react";
-import { gsap, markDone, markMotionReady, MQ } from "./gsap";
+import { createMotionIsland, gsap, markDone, MQ } from "./gsap";
 
 /** Plays once per page load, not on client-side returns to the homepage. */
 let heroPlayed = false;
@@ -24,7 +24,7 @@ export function HeroMotion({
     if (!root) return;
     const q = (k: string) =>
       Array.from(root.querySelectorAll(`[data-hero="${k}"]`));
-    const mm = gsap.matchMedia();
+    const mm = createMotionIsland(root);
 
     mm.add(MQ.motion, () => {
       const animated = root.querySelectorAll("[data-anim], [data-anim-mask]");
@@ -127,12 +127,12 @@ export function HeroMotion({
       gsap.to(q("text"), { y: -36, ease: "none", scrollTrigger: trigger });
     });
 
-    markMotionReady();
+    mm.ready();
     return () => mm.revert();
   }, []);
 
   return (
-    <section ref={ref} className={className}>
+    <section ref={ref} className={className} data-motion-island="">
       {children}
     </section>
   );
