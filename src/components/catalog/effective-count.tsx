@@ -9,7 +9,7 @@ export function EffectiveCount({
   fallback,
   category,
   rule,
-  pad = true,
+  pad = false,
 }: {
   pad?: boolean;
   fallback: number;

@@ -46,10 +46,10 @@ export async function CatalogResults({ searchParams, basePath, category }: Props
 export function CatalogSkeleton() {
   return (
     <div aria-hidden className="animate-pulse pt-6">
-      <div className="h-12 border-b border-rule" />
+      <div className="h-12 border-b border-line" />
       <div className="mt-6 grid grid-cols-2 gap-6 md:grid-cols-3 lg:ml-[17rem]">
         {Array.from({ length: 6 }, (_, i) => (
-          <div key={i} className="aspect-[4/5] bg-ivory" />
+          <div key={i} className="aspect-[4/5] bg-tile" />
         ))}
       </div>
     </div>

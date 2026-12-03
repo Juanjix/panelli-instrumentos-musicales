@@ -24,7 +24,7 @@ export default async function CollectionPage({ params }: PageProps<"/colecciones
   const [data, brands] = await Promise.all([catalog.getCollection(coleccion), catalog.listBrands()]);
   if (!data) notFound();
   return (
-    <div className="container-taller">
+    <div className="container-page">
       <PageHeader
         crumbs={[{ label: "Inicio", href: "/" }, { label: "Colecciones" }, { label: data.collection.title }]}
         title={data.collection.title}

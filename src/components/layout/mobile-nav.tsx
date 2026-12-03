@@ -5,13 +5,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ChevronRight, Menu, X } from "lucide-react";
 import type { NavCategory } from "@/lib/navigation";
-import { pad2 } from "@/lib/format";
 
 /**
  * Hierarchical mobile navigation in a native <dialog> (focus trap, inert
  * background and Escape handling come from the platform).
  */
-export function MobileNav({ categories }: { categories: NavCategory[] }) {
+export function MobileNav({ categories, brand }: { categories: NavCategory[]; brand?: React.ReactNode }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [level, setLevel] = useState<string | null>(null);
   const focusTarget = useRef<HTMLElement | null>(null);
@@ -53,10 +52,10 @@ export function MobileNav({ categories }: { categories: NavCategory[] }) {
         ref={dialogRef}
         aria-label="Menú"
         onClose={() => setLevel(null)}
-        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-[26rem] bg-paper p-0 text-ink"
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-[26rem] bg-surface-raised p-0 text-ink"
       >
         <div className="flex h-full flex-col">
-          <div className="flex h-14 items-center justify-between border-b border-ink px-4">
+          <div className="flex h-14 items-center justify-between border-b border-line px-4">
             {current ? (
               <button
                 type="button"
@@ -69,7 +68,10 @@ export function MobileNav({ categories }: { categories: NavCategory[] }) {
                 <ArrowLeft aria-hidden className="size-4" strokeWidth={1.6} /> Volver
               </button>
             ) : (
-              <p className="font-serif text-[1.375rem] tracking-[0.14em]">Menú</p>
+              <p className="flex items-center gap-2.5 font-display text-[1.125rem] font-semibold">
+                {brand}
+                <span>Menú</span>
+              </p>
             )}
             <button
               type="button"
@@ -86,7 +88,7 @@ export function MobileNav({ categories }: { categories: NavCategory[] }) {
               <>
                 <ul className="mt-2">
                   {categories.map((c, i) => (
-                    <li key={c.slug} className="border-b border-rule">
+                    <li key={c.slug} className="border-b border-line">
                       <button
                         type="button"
                         ref={(el) => {
@@ -95,14 +97,14 @@ export function MobileNav({ categories }: { categories: NavCategory[] }) {
                         onClick={() => setLevel(c.slug)}
                         className="flex min-h-14 w-full items-center gap-3 text-left"
                       >
-                        <span className="w-6 font-mono text-[0.6875rem] text-stone">{pad2(i + 1)}</span>
-                        <span className="flex-1 font-serif text-[1.375rem] leading-tight">{c.name}</span>
-                        <ChevronRight aria-hidden className="size-4 text-stone" strokeWidth={1.6} />
+                        <span className="flex-1 font-display text-[1.375rem] leading-tight font-semibold tracking-[-0.02em]">{c.name}</span>
+                        <span className="text-[0.8125rem] text-muted tabular">{c.count}</span>
+                        <ChevronRight aria-hidden className="size-4 text-muted" strokeWidth={1.6} />
                       </button>
                     </li>
                   ))}
                 </ul>
-                <ul className="mt-6 space-y-1 text-[0.9375rem]">
+                <ul className="mt-6 space-y-1 text-[1rem] font-medium">
                   <li>
                     <Link href="/productos" onClick={close} className="flex min-h-11 items-center">
                       Todo el catálogo
@@ -124,14 +126,14 @@ export function MobileNav({ categories }: { categories: NavCategory[] }) {
               <div>
                 <h2
                   tabIndex={-1}
-                  className="mt-6 font-serif text-[2rem] leading-none tracking-[-0.02em] outline-none"
+                  className="mt-6 font-display text-[2rem] leading-none font-semibold tracking-[-0.03em] outline-none"
                 >
                   {current.name}
                 </h2>
                 <Link
                   href={current.href}
                   onClick={close}
-                  className="mt-4 flex min-h-11 items-center border-b border-ink text-[0.9375rem] font-medium"
+                  className="mt-5 flex min-h-12 items-center justify-center rounded-full bg-brand px-5 text-[0.9375rem] font-semibold text-surface"
                 >
                   Ver los {current.count} productos
                 </Link>
@@ -159,13 +161,13 @@ function MobileGroup({
   if (!links.length) return null;
   return (
     <section className="mt-7">
-      <h3 className="label text-stone">{title}</h3>
+      <h3 className="label text-muted">{title}</h3>
       <ul className="mt-1">
         {links.map((l) => (
-          <li key={l.href} className="border-b border-rule">
+          <li key={l.href} className="border-b border-line">
             <Link href={l.href} onClick={onNavigate} className="flex min-h-12 items-center justify-between text-[0.9375rem]">
               {l.label}
-              {l.count !== undefined && <span className="font-mono text-[0.6875rem] text-stone">{l.count}</span>}
+              {l.count !== undefined && <span className="text-[0.8125rem] text-muted tabular">{l.count}</span>}
             </Link>
           </li>
         ))}

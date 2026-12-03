@@ -67,7 +67,7 @@ export const site: SiteConfig = {
   demo: {
     notice:
       "Demo comercial. Precios y stock ilustrativos: no representan el catálogo real del local y no se procesan compras.",
-    noticeShort: "Demo · precios y stock ilustrativos",
+    noticeShort: "Demo: precios y stock ilustrativos",
     legal:
       "Las marcas y modelos mencionados pertenecen a sus titulares y se usan solo como ejemplo. Su inclusión no implica una relación comercial confirmada.",
   },

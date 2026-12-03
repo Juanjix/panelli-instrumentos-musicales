@@ -19,7 +19,7 @@ import { useCartStore } from "@/stores/cart-store";
 import { useCatalogStore } from "@/stores/catalog-store";
 import { useEffectiveCatalog } from "@/stores/use-effective-catalog";
 
-const BUTTON = "inline-flex min-h-12 items-center justify-center gap-2 px-6 text-[0.9375rem] font-medium";
+const BUTTON = "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-7 text-[0.9375rem] font-semibold transition-colors";
 
 export function CheckoutView() {
   const router = useRouter();
@@ -38,7 +38,7 @@ export function CheckoutView() {
   if (!hydrated) {
     return (
       <div className="border-t border-ink py-10" aria-busy="true">
-        <p className="text-stone">Cargando tu carrito…</p>
+        <p className="text-muted">Cargando tu carrito…</p>
       </div>
     );
   }
@@ -46,7 +46,7 @@ export function CheckoutView() {
   if (placing) {
     return (
       <div className="border-t border-ink py-10" aria-busy="true" role="status">
-        <p className="text-stone">Registrando el pedido de demostración…</p>
+        <p className="text-muted">Registrando el pedido de demostración…</p>
       </div>
     );
   }
@@ -55,11 +55,11 @@ export function CheckoutView() {
   if (cart.lines.length === 0) {
     return (
       <div className="max-w-2xl border-t border-ink py-10" data-testid="checkout-empty">
-        <p className="font-serif text-h2">No hay nada para confirmar.</p>
-        <p className="mt-4 text-stone">
+        <p className="font-display font-semibold text-h2">No hay nada para confirmar.</p>
+        <p className="mt-4 text-muted">
           Tu carrito está vacío. Sumá productos desde el catálogo para simular una compra.
         </p>
-        <Link href="/productos" className={`${BUTTON} mt-8 bg-ink text-paper hover:bg-copper-text`}>
+        <Link href="/productos" className={`${BUTTON} mt-8 bg-brand text-surface hover:bg-brand-deep`}>
           Ver el catálogo
           <ArrowRight aria-hidden className="size-4" strokeWidth={1.6} />
         </Link>
@@ -69,9 +69,9 @@ export function CheckoutView() {
   if (!cart.ready) {
     return (
       <div className="max-w-2xl border-t border-ink py-10" data-testid="checkout-issues">
-        <p className="font-serif text-h2">Revisá tu carrito antes de seguir.</p>
-        <p className="mt-4 text-stone">Algún producto cambió de stock o ya no está disponible.</p>
-        <Link href="/carrito" className={`${BUTTON} mt-8 bg-ink text-paper hover:bg-copper-text`}>
+        <p className="font-display font-semibold text-h2">Revisá tu carrito antes de seguir.</p>
+        <p className="mt-4 text-muted">Algún producto cambió de stock o ya no está disponible.</p>
+        <Link href="/carrito" className={`${BUTTON} mt-8 bg-brand text-surface hover:bg-brand-deep`}>
           Volver al carrito
         </Link>
       </div>
@@ -134,20 +134,20 @@ export function CheckoutView() {
     >
       <div className="space-y-10 lg:col-span-7">
         <section aria-labelledby="paso-datos">
-          <h2 id="paso-datos" className="flex items-baseline gap-3 font-serif text-[1.5rem]">
-            <span className="font-mono text-[0.75rem] text-stone">01</span> Tus datos
+          <h2 id="paso-datos" className="flex items-baseline gap-3 font-display font-semibold text-[1.5rem]">
+            <span className="grid size-7 shrink-0 place-items-center self-center rounded-full bg-ink font-sans text-[0.8125rem] text-surface tabular">1</span> Tus datos
           </h2>
-          <div className="mt-4 border-l-2 border-rule pl-4">
+          <div className="mt-4 rounded-lg bg-tile/60 px-4 py-3">
             <p className="font-medium">{demoCustomer.name}</p>
-            <p className="mt-1 text-[0.875rem] leading-relaxed text-stone">{demoCustomer.note}</p>
+            <p className="mt-1 text-[0.875rem] leading-relaxed text-muted">{demoCustomer.note}</p>
           </div>
         </section>
 
         <fieldset>
-          <legend className="flex items-baseline gap-3 font-serif text-[1.5rem]">
-            <span className="font-mono text-[0.75rem] text-stone">02</span> Entrega
+          <legend className="flex items-baseline gap-3 font-display font-semibold text-[1.5rem]">
+            <span className="grid size-7 shrink-0 place-items-center self-center rounded-full bg-ink font-sans text-[0.8125rem] text-surface tabular">2</span> Entrega
           </legend>
-          <div className="mt-4 divide-y divide-rule border-y border-rule">
+          <div className="mt-4 divide-y divide-line border-y border-line">
             {deliveryMethods.map((d) => (
               <Choice
                 key={d.id}
@@ -164,10 +164,10 @@ export function CheckoutView() {
         </fieldset>
 
         <fieldset>
-          <legend className="flex items-baseline gap-3 font-serif text-[1.5rem]">
-            <span className="font-mono text-[0.75rem] text-stone">03</span> Pago
+          <legend className="flex items-baseline gap-3 font-display font-semibold text-[1.5rem]">
+            <span className="grid size-7 shrink-0 place-items-center self-center rounded-full bg-ink font-sans text-[0.8125rem] text-surface tabular">3</span> Pago
           </legend>
-          <div className="mt-4 divide-y divide-rule border-y border-rule">
+          <div className="mt-4 divide-y divide-line border-y border-line">
             {paymentMethods.map((p) => (
               <Choice
                 key={p.id}
@@ -180,32 +180,32 @@ export function CheckoutView() {
               />
             ))}
           </div>
-          <p className="mt-3 text-[0.8125rem] text-stone">
+          <p className="mt-3 text-[0.8125rem] text-muted">
             No te vamos a pedir tarjeta, CVV, documento ni datos bancarios. Ningún pago se procesa.
           </p>
         </fieldset>
       </div>
 
       <aside aria-labelledby="checkout-resumen" className="lg:col-span-5">
-        <div className="border-t border-ink bg-ivory p-5 sm:p-6 lg:sticky lg:top-36">
-          <h2 id="checkout-resumen" className="label text-stone">
+        <div className="border-t border-ink bg-tile p-5 sm:p-6 lg:sticky lg:top-36">
+          <h2 id="checkout-resumen" className="label text-muted">
             Tu pedido
           </h2>
-          <ul className="mt-4 divide-y divide-rule border-b border-rule" data-testid="checkout-lines">
+          <ul className="mt-4 divide-y divide-line border-b border-line" data-testid="checkout-lines">
             {cart.lines.map(({ line, item, subtotal }) => (
               <li key={line.sku} className="flex justify-between gap-4 py-3 text-[0.9375rem]">
                 <div className="min-w-0">
                   <p>
                     {item!.brandName} {item!.model}
                   </p>
-                  <p className="text-[0.8125rem] text-stone">
+                  <p className="text-[0.8125rem] text-muted">
                     {item!.variantLabel ? `${item!.variantLabel} · ` : ""}
                     <span className="whitespace-nowrap">
                       {line.quantity} × {formatARS(item!.price)}
                     </span>
                   </p>
                 </div>
-                <p className="shrink-0 font-mono tabular">{formatARS(subtotal)}</p>
+                <p className="shrink-0 tabular">{formatARS(subtotal)}</p>
               </li>
             ))}
           </ul>
@@ -218,12 +218,12 @@ export function CheckoutView() {
             />
             <div className="flex justify-between gap-4 border-t border-ink pt-3 text-[1.0625rem] font-medium">
               <dt>Total</dt>
-              <dd className="font-mono tabular" data-testid="checkout-total">
+              <dd className="tabular" data-testid="checkout-total">
                 {formatARS(total)}
               </dd>
             </div>
           </dl>
-          <dl className="mt-4 space-y-1 text-[0.8125rem] text-stone">
+          <dl className="mt-4 space-y-1 text-[0.8125rem] text-muted">
             <div className="flex gap-2">
               <dt>Entrega:</dt>
               <dd className="text-ink">{selectedDelivery.label}</dd>
@@ -234,12 +234,12 @@ export function CheckoutView() {
             </div>
           </dl>
           <div role="alert" className="empty:hidden">
-            {error && <p className="mt-4 border-l-2 border-copper-text py-1 pl-3 text-[0.875rem]">{error}</p>}
+            {error && <p className="mt-4 rounded-lg border border-error/40 bg-surface-raised px-3.5 py-2.5 text-[0.9375rem] text-error">{error}</p>}
           </div>
-          <button type="submit" className={`${BUTTON} mt-6 w-full bg-ink text-paper hover:bg-copper-text`}>
+          <button type="submit" className={`${BUTTON} mt-6 w-full bg-brand text-surface hover:bg-brand-deep`}>
             Confirmar pedido de demostración
           </button>
-          <p className="mt-3 text-[0.75rem] leading-relaxed text-stone">
+          <p className="mt-3 text-[0.75rem] leading-relaxed text-muted">
             Es una simulación: no se cobra nada, no se reserva stock y el pedido no llega al local.
           </p>
         </div>
@@ -252,7 +252,7 @@ function Row({ label, value, testId }: { label: string; value: string; testId?: 
   return (
     <div className="flex justify-between gap-4">
       <dt>{label}</dt>
-      <dd className="font-mono tabular" data-testid={testId}>
+      <dd className="tabular" data-testid={testId}>
         {value}
       </dd>
     </div>
@@ -269,7 +269,7 @@ function Choice(props: {
   aside?: string;
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-4 py-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-copper-text">
+    <label className="flex cursor-pointer items-start gap-4 py-4 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-focus">
       <input
         type="radio"
         name={props.name}
@@ -280,9 +280,9 @@ function Choice(props: {
       />
       <span className="min-w-0 flex-1">
         <span className="block font-medium">{props.label}</span>
-        <span className="mt-0.5 block text-[0.8125rem] leading-relaxed text-stone">{props.description}</span>
+        <span className="mt-0.5 block text-[0.8125rem] leading-relaxed text-muted">{props.description}</span>
       </span>
-      {props.aside && <span className="shrink-0 font-mono text-[0.875rem] tabular">{props.aside}</span>}
+      {props.aside && <span className="shrink-0 tabular text-[0.875rem]">{props.aside}</span>}
     </label>
   );
 }

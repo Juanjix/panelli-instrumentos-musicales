@@ -167,16 +167,16 @@ export function Inventory() {
         </div>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-end gap-3 border-y border-rule py-3">
+      <div className="mt-4 flex flex-wrap items-end gap-3 border-y border-line py-3">
         <p className="mr-auto text-[0.875rem]">
-          <span className="font-mono tabular">{filtered.length}</span> SKU · {selected.size} seleccionados
+          <span className="tabular">{filtered.length}</span> SKU · {selected.size} seleccionados
         </p>
         <div>
-          <label htmlFor="i-bulk" className="mb-1 block text-[0.75rem] text-stone">
+          <label htmlFor="i-bulk" className="mb-1 block text-[0.75rem] text-muted">
             Fijar stock de los seleccionados
           </label>
           <div className="flex gap-2">
-            <input id="i-bulk" inputMode="numeric" className={`${INPUT} w-24 font-mono`} value={bulkStock} onChange={(e) => setBulkStock(e.target.value)} />
+            <input id="i-bulk" inputMode="numeric" className={`${INPUT} w-24 tabular`} value={bulkStock} onChange={(e) => setBulkStock(e.target.value)} />
             <button type="button" onClick={applyBulk} className={BTN_SECONDARY}>
               Aplicar
             </button>
@@ -186,17 +186,17 @@ export function Inventory() {
 
       <div role="status" aria-live="polite" className="empty:hidden">
         {message && (
-          <p className={`mt-4 border-l-2 py-1 pl-3 text-[0.875rem] ${message.ok ? "border-ink" : "border-copper-text"}`} data-testid="inventory-message">
+          <p className={`mt-4 border-l-2 py-1 pl-3 text-[0.875rem] ${message.ok ? "border-ink" : "border-brand"}`} data-testid="inventory-message">
             {message.text}
           </p>
         )}
       </div>
       {invalid.length > 0 && (
-        <p className="mt-3 text-[0.875rem] text-copper-text">Corregí {invalid.length} valores inválidos antes de guardar.</p>
+        <p className="mt-3 text-[0.875rem] text-error">Corregí {invalid.length} valores inválidos antes de guardar.</p>
       )}
 
       {filtered.length === 0 ? (
-        <p className="border-b border-rule py-10 text-stone">No hay SKU con estos filtros.</p>
+        <p className="border-b border-line py-10 text-muted">No hay SKU con estos filtros.</p>
       ) : (
         <div className="mt-2 overflow-x-auto">
           <table className="w-full min-w-[44rem] border-collapse text-[0.875rem]" data-testid="inventory-table">
@@ -236,7 +236,7 @@ export function Inventory() {
                 const stockBad = !isStock(int(stockVal));
                 const dirty = priceVal !== String(r.price) || stockVal !== String(r.stock);
                 return (
-                  <tr key={r.sku} data-sku={r.sku} className={dirty ? "bg-ivory" : ""}>
+                  <tr key={r.sku} data-sku={r.sku} className={dirty ? "bg-tile" : ""}>
                     <td className={TD}>
                       <input
                         type="checkbox"
@@ -253,12 +253,12 @@ export function Inventory() {
                         }
                       />
                     </td>
-                    <td className={`${TD} font-mono text-[0.75rem] whitespace-nowrap`}>{r.sku}</td>
+                    <td className={`${TD} tabular text-[0.75rem] whitespace-nowrap`}>{r.sku}</td>
                     <td className={TD}>
-                      <Link href={`/admin/productos/${r.productId}`} className="hover:text-copper-text">
+                      <Link href={`/admin/productos/${r.productId}`} className="hover:text-brand">
                         {r.product}
                       </Link>
-                      {r.variant && <span className="block text-[0.75rem] text-stone">{r.variant}</span>}
+                      {r.variant && <span className="block text-[0.75rem] text-muted">{r.variant}</span>}
                     </td>
                     <td className={TD}>
                       <PublicationBadge value={r.publication} />
@@ -267,26 +267,26 @@ export function Inventory() {
                       <input
                         aria-label={`Precio de ${r.sku}`}
                         inputMode="numeric"
-                        className={`${INPUT} min-h-9 font-mono`}
+                        className={`${INPUT} min-h-9 tabular`}
                         value={priceVal}
                         aria-invalid={priceBad || undefined}
                         onChange={(ev) => setEdits((prev) => ({ ...prev, [r.sku]: { ...prev[r.sku], price: ev.target.value } }))}
                       />
                       {!priceBad && priceVal !== String(r.price) && (
-                        <span className="mt-0.5 block text-[0.6875rem] text-stone">antes {formatARS(r.price)}</span>
+                        <span className="mt-0.5 block text-[0.6875rem] text-muted">antes {formatARS(r.price)}</span>
                       )}
                     </td>
                     <td className={TD}>
                       <input
                         aria-label={`Stock de ${r.sku}`}
                         inputMode="numeric"
-                        className={`${INPUT} min-h-9 font-mono ${!stockBad && int(stockVal) <= LOW_STOCK ? "text-copper-text" : ""}`}
+                        className={`${INPUT} min-h-9 tabular ${!stockBad && int(stockVal) <= LOW_STOCK ? "text-stock-low" : ""}`}
                         value={stockVal}
                         aria-invalid={stockBad || undefined}
                         onChange={(ev) => setEdits((prev) => ({ ...prev, [r.sku]: { ...prev[r.sku], stock: ev.target.value } }))}
                       />
                       {!stockBad && stockVal !== String(r.stock) && (
-                        <span className="mt-0.5 block text-[0.6875rem] text-stone">antes {r.stock}</span>
+                        <span className="mt-0.5 block text-[0.6875rem] text-muted">antes {r.stock}</span>
                       )}
                     </td>
                   </tr>
@@ -298,13 +298,13 @@ export function Inventory() {
       )}
       {pages > 1 && (
         <nav aria-label="Páginas de inventario" className="mt-4 flex items-center justify-between text-[0.875rem]">
-          <button type="button" disabled={current <= 1} onClick={() => setPage(current - 1)} className="min-h-11 underline underline-offset-4 disabled:text-rule disabled:no-underline">
+          <button type="button" disabled={current <= 1} onClick={() => setPage(current - 1)} className="min-h-11 underline underline-offset-4 disabled:text-line disabled:no-underline">
             Anterior
           </button>
-          <span className="font-mono text-stone tabular">
+          <span className="tabular text-muted">
             Página {current} de {pages}
           </span>
-          <button type="button" disabled={current >= pages} onClick={() => setPage(current + 1)} className="min-h-11 underline underline-offset-4 disabled:text-rule disabled:no-underline">
+          <button type="button" disabled={current >= pages} onClick={() => setPage(current + 1)} className="min-h-11 underline underline-offset-4 disabled:text-line disabled:no-underline">
             Siguiente
           </button>
         </nav>

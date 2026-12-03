@@ -17,12 +17,12 @@ interface Props {
 /**
  * Renders a product image from the asset manifest. Photos go through
  * next/image (responsive sizes, AVIF/WebP); temporary illustrations render
- * as inline SVG. Both sit in a fixed 4:5 ivory frame, so swapping one for
+ * as inline SVG. Both sit in a fixed 4:5 tile frame, so swapping one for
  * the other causes no layout shift.
  */
 export function ProductImage({ asset, sizes, priority, className = "", tag = true, decorative, mediaClassName = "" }: Props) {
   return (
-    <div className={`relative aspect-[4/5] overflow-hidden bg-ivory ${className}`}>
+    <div className={`relative aspect-[4/5] overflow-hidden bg-tile ${className}`}>
       {asset.kind === "photo" ? (
         <Image
           src={asset.src}
@@ -44,8 +44,9 @@ export function ProductImage({ asset, sizes, priority, className = "", tag = tru
             className={`absolute inset-0 h-full w-full p-[7%] ${mediaClassName}`}
           />
           {tag && (
-            <span className="label pointer-events-none absolute bottom-1.5 left-1.5 border border-rule bg-paper/90 px-1 py-0.5 text-[0.5rem] tracking-[0.04em] whitespace-nowrap text-stone sm:bottom-2 sm:left-2 sm:px-1.5 sm:py-1 sm:text-[0.5625rem]">
-              Ilustración temporal
+            <span className="pointer-events-none absolute bottom-2 left-2 rounded-full bg-surface/85 px-2 py-0.5 text-[0.6875rem] whitespace-nowrap text-muted">
+              Ilustración
+              <span className="sr-only"> temporal</span>
             </span>
           )}
         </>

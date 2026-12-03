@@ -39,9 +39,9 @@ export function OrderList() {
         description="Pedidos creados en el checkout simulado de este navegador. Ninguno implica un cobro, una reserva de stock ni un envío real."
       />
       {orders.length === 0 ? (
-        <div className="border-b border-rule py-10">
+        <div className="border-b border-line py-10">
           <p>Todavía no hay pedidos de demostración en este navegador.</p>
-          <Link href="/productos" className="mt-4 inline-flex min-h-11 items-center border-b border-copper text-[0.9375rem]">
+          <Link href="/productos" className="mt-4 inline-flex min-h-11 items-center border-b border-red text-[0.9375rem]">
             Hacer una compra simulada en la tienda
           </Link>
         </div>
@@ -81,9 +81,9 @@ export function OrderList() {
               </select>
             </div>
           </div>
-          <p className="mt-4 border-b border-rule pb-3 text-[0.875rem]">
-            <span className="font-mono tabular">{filtered.length}</span> pedidos · valor simulado{" "}
-            <span className="font-mono tabular">{formatARS(total)}</span>
+          <p className="mt-4 border-b border-line pb-3 text-[0.875rem]">
+            <span className="tabular">{filtered.length}</span> pedidos · valor simulado{" "}
+            <span className="tabular">{formatARS(total)}</span>
           </p>
           <div className="overflow-x-auto">
             <table className="w-full min-w-[52rem] border-collapse text-[0.875rem]" data-testid="orders-table">
@@ -102,22 +102,22 @@ export function OrderList() {
                 {filtered.map((o) => (
                   <tr key={o.id}>
                     <td className={TD}>
-                      <Link href={`/admin/pedidos/${o.id}`} className="font-mono underline underline-offset-2">
+                      <Link href={`/admin/pedidos/${o.id}`} className="tabular underline underline-offset-2">
                         {o.id}
                       </Link>
                     </td>
                     <td className={`${TD} whitespace-nowrap`}>{dateFmt.format(new Date(o.createdAt))}</td>
-                    <td className={`${TD} text-right font-mono tabular`}>{o.units}</td>
-                    <td className={`${TD} text-right font-mono tabular whitespace-nowrap`}>{formatARS(o.total)}</td>
+                    <td className={`${TD} text-right tabular`}>{o.units}</td>
+                    <td className={`${TD} text-right tabular whitespace-nowrap`}>{formatARS(o.total)}</td>
                     <td className={TD}>{o.delivery.label}</td>
                     <td className={TD}>{o.payment.label}</td>
-                    <td className={`${TD} text-stone`}>{STATUS}</td>
+                    <td className={`${TD} text-muted`}>{STATUS}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
           </div>
-          {filtered.length === 0 && <p className="py-8 text-stone">No hay pedidos con estos filtros.</p>}
+          {filtered.length === 0 && <p className="py-8 text-muted">No hay pedidos con estos filtros.</p>}
         </>
       )}
     </div>
@@ -132,8 +132,8 @@ export function OrderDetail({ orderId }: { orderId: string }) {
   if (!order) {
     return (
       <div className="py-10" data-testid="admin-order-missing">
-        <h1 className="font-serif text-[2rem]">No encontramos ese pedido.</h1>
-        <p className="mt-2 text-stone">No está guardado en este navegador o el registro no era válido.</p>
+        <h1 className="font-display font-semibold text-[2rem]">No encontramos ese pedido.</h1>
+        <p className="mt-2 text-muted">No está guardado en este navegador o el registro no era válido.</p>
         <Link href="/admin/pedidos" className="mt-6 inline-flex min-h-11 items-center underline underline-offset-4">
           Volver a pedidos
         </Link>
@@ -160,14 +160,14 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                 <tr key={l.sku} data-sku={l.sku}>
                   <td className={TD}>
                     {l.name}
-                    {l.variantLabel && <span className="block text-[0.75rem] text-stone">{l.variantLabel}</span>}
+                    {l.variantLabel && <span className="block text-[0.75rem] text-muted">{l.variantLabel}</span>}
                   </td>
-                  <td className={`${TD} font-mono text-[0.75rem]`}>{l.sku}</td>
-                  <td className={`${TD} text-right font-mono tabular`}>{l.quantity}</td>
-                  <td className={`${TD} text-right font-mono tabular whitespace-nowrap`} data-testid="order-unit-price">
+                  <td className={`${TD} tabular text-[0.75rem]`}>{l.sku}</td>
+                  <td className={`${TD} text-right tabular`}>{l.quantity}</td>
+                  <td className={`${TD} text-right tabular whitespace-nowrap`} data-testid="order-unit-price">
                     {formatARS(l.unitPrice)}
                   </td>
-                  <td className={`${TD} text-right font-mono tabular whitespace-nowrap`}>{formatARS(l.subtotal)}</td>
+                  <td className={`${TD} text-right tabular whitespace-nowrap`}>{formatARS(l.subtotal)}</td>
                 </tr>
               ))}
             </tbody>
@@ -176,19 +176,19 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                 <td colSpan={4} className="px-3 pt-3 text-right">
                   Subtotal
                 </td>
-                <td className="px-3 pt-3 text-right font-mono tabular">{formatARS(order.subtotal)}</td>
+                <td className="px-3 pt-3 text-right tabular">{formatARS(order.subtotal)}</td>
               </tr>
               <tr>
                 <td colSpan={4} className="px-3 pt-1 text-right">
                   Envío (ilustrativo)
                 </td>
-                <td className="px-3 pt-1 text-right font-mono tabular">{order.shippingCost === 0 ? "Sin costo" : formatARS(order.shippingCost)}</td>
+                <td className="px-3 pt-1 text-right tabular">{order.shippingCost === 0 ? "Sin costo" : formatARS(order.shippingCost)}</td>
               </tr>
               <tr className="font-medium">
                 <td colSpan={4} className="px-3 pt-2 text-right">
                   Total simulado
                 </td>
-                <td className="px-3 pt-2 text-right font-mono tabular" data-testid="admin-order-total">
+                <td className="px-3 pt-2 text-right tabular" data-testid="admin-order-total">
                   {formatARS(order.total)}
                 </td>
               </tr>
@@ -196,18 +196,18 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           </table>
         </div>
         <dl className="grid grid-cols-[auto_1fr] content-start gap-x-6 gap-y-2 border-t border-ink pt-4 text-[0.9375rem] lg:col-span-4">
-          <dt className="text-stone">Fecha</dt>
+          <dt className="text-muted">Fecha</dt>
           <dd>{longDate.format(new Date(order.createdAt))}</dd>
-          <dt className="text-stone">Estado</dt>
+          <dt className="text-muted">Estado</dt>
           <dd>{STATUS}</dd>
-          <dt className="text-stone">Entrega</dt>
+          <dt className="text-muted">Entrega</dt>
           <dd>{order.delivery.label}</dd>
-          <dt className="text-stone">Pago</dt>
+          <dt className="text-muted">Pago</dt>
           <dd>{order.payment.label}. No se realizó ningún cobro.</dd>
-          <dt className="text-stone">Cliente</dt>
+          <dt className="text-muted">Cliente</dt>
           <dd>{order.customer.name} (datos ficticios)</dd>
-          <dt className="text-stone">Unidades</dt>
-          <dd className="font-mono tabular">{order.units}</dd>
+          <dt className="text-muted">Unidades</dt>
+          <dd className="tabular">{order.units}</dd>
         </dl>
       </div>
       <Link href="/admin/pedidos" className="mt-10 inline-flex min-h-11 items-center underline underline-offset-4">

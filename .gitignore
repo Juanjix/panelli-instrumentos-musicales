@@ -44,3 +44,7 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /blob-report/
+
+# RFC-006.2: unapproved brand assets and treated photos for private local review.
+# Never commit; move approved files to public/brand/ (see docs/rfc/RFC-006.2).
+/public/_review/

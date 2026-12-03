@@ -34,8 +34,8 @@ export function LocalProductPage({ slug }: { slug: string }) {
   const { hydrated, all } = useEffectiveCatalog();
   if (!hydrated) {
     return (
-      <div className="container-taller py-16" aria-busy="true">
-        <p className="text-stone">Cargando producto…</p>
+      <div className="container-page py-16" aria-busy="true">
+        <p className="text-muted">Cargando producto…</p>
       </div>
     );
   }
@@ -43,7 +43,7 @@ export function LocalProductPage({ slug }: { slug: string }) {
   if (!product) return <NotFoundContent />;
   const brand = brandName(product.brandSlug);
   return (
-    <div className="container-taller" data-testid="local-product">
+    <div className="container-page" data-testid="local-product">
       <div className="pt-6 pb-6 sm:pt-8">
         <Breadcrumbs
           items={[
@@ -54,7 +54,7 @@ export function LocalProductPage({ slug }: { slug: string }) {
         />
       </div>
       <ProductExperience product={product} brandName={brand} unavailable={!isPublished(product)} />
-      <p className="mt-6 text-[0.8125rem] text-stone">
+      <p className="mt-6 text-[0.8125rem] text-muted">
         Producto cargado en la administración de esta demo. Solo existe en este navegador.
       </p>
       <ProductSpecs brand={brand} model={product.model} specs={product.specs} />

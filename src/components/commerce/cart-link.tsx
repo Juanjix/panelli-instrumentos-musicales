@@ -17,14 +17,14 @@ export function CartLink() {
       aria-label={label}
       data-testid="cart-link"
       data-count={count}
-      className="-mr-2 flex min-h-11 min-w-11 items-center justify-center gap-2 px-2 text-[0.875rem] hover:text-copper-text"
+      className="-mr-2 flex min-h-11 min-w-11 items-center justify-center gap-2.5 px-2 text-[0.9375rem] font-medium hover:text-brand"
     >
       <span className="relative">
         <ShoppingBag aria-hidden className="size-5" strokeWidth={1.5} />
         {count > 0 && (
           <span
             aria-hidden
-            className="absolute -top-1.5 -right-2 grid h-4 min-w-4 place-items-center bg-copper-text px-1 font-mono text-[0.625rem] leading-none text-paper tabular"
+            className="absolute -top-1.5 -right-2.5 grid h-[1.125rem] min-w-[1.125rem] place-items-center rounded-full bg-red px-1 text-[0.6875rem] leading-none font-semibold text-white tabular"
           >
             {count > 99 ? "99+" : count}
           </span>

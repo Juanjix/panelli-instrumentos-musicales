@@ -20,7 +20,7 @@ for (const p of products) {
       const source =
         img.kind === "photo" ? img.src : `Ilustración vectorial propia (código, tipo \`${img.art}\`, vista \`${img.view}\`)`;
       rows.push(
-        `| ${p.sku} | ${p.name} | ${s.label} | \`${img.id}\` | ${status} | ${source} | Propia | Foto de producto 4:5, fondo #EDEAE1, ≥ 2400 px de alto |`,
+        `| ${p.sku} | ${p.name} | ${s.label} | \`${img.id}\` | ${status} | ${source} | Propia | Foto de producto 4:5, fondo #E6DFC5, ≥ 2400 px de alto |`,
       );
     }
   }
@@ -49,11 +49,12 @@ Generado con \`node scripts/asset-manifest.mts\`. No editar a mano.
 - Resolución baja (385–685 px de ancho, recompresión de WhatsApp): los diseños las muestran como láminas enmarcadas cerca de su tamaño nativo. Para producción conviene pedir los originales.
 - Todas las imágenes de producto siguen siendo **ilustraciones temporales** dibujadas en código, rotuladas «Ilustración temporal». Ninguna foto entregada es una toma de producto, ni permite confirmar el modelo exacto de un SKU del catálogo.
 - No usamos imágenes de fabricantes ni de bancos de imágenes sin autorización.
-- Tipografías: Newsreader e IBM Plex (SIL Open Font License 1.1), autoalojadas en \`src/fonts\`.
+- Tipografías (RFC-006.2): Inter Display y Hanken Grotesk (SIL Open Font License 1.1), autoalojadas en \`src/fonts\`.
+- Identidad (RFC-006.2): el logo provisorio del comercio y las versiones tratadas de las fotos del local viven solo en \`public/_review/\` (ignorado por Git y por Vercel) hasta que el comercio apruebe su uso público. Sin esa carpeta, la tienda usa el logotipo tipográfico alternativo y las fotos originales de esta tabla.
 
 ## Cómo reemplazar una imagen
 
-1. Guardar el archivo en \`public/images/products/<slug>/<n>.jpg\` (proporción 4:5, fondo parejo #EDEAE1, sin sombras).
+1. Guardar el archivo en \`public/images/products/<slug>/<n>.jpg\` (proporción 4:5, fondo parejo #E6DFC5, sin sombras).
 2. En \`src/data/mock/products.ts\`, cambiar el asset por \`{ kind: "photo", id, src, width, height, alt }\`.
 3. Registrar fuente y licencia en esta tabla (propia del local, autorizada por la marca o con licencia que permita uso comercial).
 

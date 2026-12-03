@@ -5,7 +5,7 @@ A commercial demo storefront for a musical-instrument store in Bahía Blanca. Re
 ## Work in RFCs
 
 - Each RFC is implemented, validated and documented. Then **stop and wait for explicit approval**. Never start the next RFC on your own.
-- Status: RFC-001 to RFC-004 and RFC-005.3 are approved. RFC-005 (release) and RFC-005.1 (real store photos) wait for approval. RFC-006.1 (art-direction exploration, prototypes only in `docs/design/rfc-006.1/`) waits for approval; RFC-006.2 (production implementation) must not start without it. The demo is feature-complete: only fixes, docs and deployment from here, unless an RFC says otherwise.
+- Status: RFC-001 to RFC-004 and RFC-005.3 are approved. RFC-005 (release) and RFC-005.1 (real store photos) wait for approval. RFC-006.1 (art-direction exploration, prototypes only in `docs/design/rfc-006.1/`) is accepted with direction C, Damero. RFC-006.2 (Damero production identity) is implemented and waits for owner approval before any release. The demo is feature-complete: only fixes, docs and deployment from here, unless an RFC says otherwise.
 - Each RFC report goes in `docs/rfc/RFC-xxx-*.md`, and its evidence in `docs/evidence/rfc-xxx/`. Report only results from commands that were actually run.
 - Commit locally after validation. The remote is `origin` = https://github.com/Juanjix/panelli-instrumentos-musicales (public; owner-managed), default branch `main`. Never force-push, rewrite pushed history, change visibility or put tokens in remote URLs.
 - Deployment target: Vercel (Next.js defaults, Node 22 via `engines`/`.nvmrc`, pinned pnpm, no env vars). The presenter's guide is `docs/DEMO_GUIDE.md`.
@@ -15,7 +15,13 @@ A commercial demo storefront for a musical-instrument store in Bahía Blanca. Re
 - Customer-facing text is in natural Argentinian Spanish (voseo). Prices are whole ARS, always formatted with `formatARS`.
 - **Never invent** business data, specs, testimonials, policies or delivery times. Unknown values are `null` in `src/config/site.ts`, shown as "A confirmar" or "Dato no disponible".
 - Product images are temporary SVG illustrations (`InstrumentArt`). Only owned or licensed photos may replace them (see `docs/assets/manifest.md`).
-- Store photos (RFC-005.1) live in `src/data/store-photos.ts` and are used only on editorial/store surfaces, never as a SKU image. Crop only: no grading or upscaling. Don't use photos of identifiable people without recorded consent.
+- Store photos (RFC-005.1) live in `src/data/store-photos.ts` and are used only on editorial/store surfaces, never as a SKU image. The committed originals are crop-only. Don't use photos of identifiable people without recorded consent.
+- Private review assets (RFC-006.2): the owner's provisional logo SVGs and the treated store photos live only in `public/_review/`, which is ignored by Git and Vercel. They are not approved for public use.
+  - Never commit, publish or deploy anything from that folder, or screenshots that show it.
+  - Move logo files to `public/brand/` only after the owner approves their public use.
+  - `src/config/review-assets.ts` resolves them at build time. Without the folder, or with `PANELLI_REVIEW_ASSETS=off pnpm build`, the store falls back to the typeset wordmark and the original photos. Public evidence is captured from that fallback build.
+  - Photo treatment must stay non-destructive and realistic: exposure, white balance, contrast, restrained grading, moderate denoise, conservative sharpening, conventional upscaling, crop. Never invent detail or change how the store looks, and keep the originals.
+- The academy logo variant is not used: no academy service is confirmed.
 - No real database, auth, payments or personal data. No secrets in the repo, and `.env*` is gitignored.
 - Keep the demo non-indexable (root metadata `robots: { index: false, follow: false }`, `src/app/robots.ts`, `X-Robots-Tag` in `next.config.ts`). These are not access controls.
 - Checkout is simulated. Never collect names, ID numbers, addresses or card or bank data. Never present a demo order as a real payment.
@@ -49,12 +55,30 @@ A commercial demo storefront for a musical-instrument store in Bahía Blanca. Re
   - Client code reads `useEffectiveCatalog()`: `published` and `skuIndex` for selling, `all` for the admin.
   - Storefront islands must render the server children until `active` (hydrated and overlay non-empty), then recompute with the same pure functions. Never read localStorage in Server Components.
 - Inventory rule: for variant products, parent price = minimum variant price and parent stock = sum (`normalizeProduct`). Archived products are never sold. Orders are snapshots and are never rewritten.
-- Admin UI: compact Taller tables (`src/components/admin/ui.tsx`), no dashboard templates. The "acceso público, no es un panel seguro" notice must stay visible. Reset removes only `panelli:*` keys.
+- Admin UI: compact tables (`src/components/admin/ui.tsx`), no dashboard templates. The "acceso público, no es un panel seguro" notice must stay visible. Reset removes only `panelli:*` keys.
 - Import: `src/domain/import.ts` is pure; `src/lib/spreadsheet.ts` reads files locally (Papa Parse, read-excel-file). SKU is the upsert key. Never write partially. Regenerate fixtures with `pnpm fixtures:import`; fixture data must stay fictional ("Marca Demo").
 
 ## Design
 
-The current approved direction is "Taller": paper and ivory surfaces, ink rules, copper accent, Newsreader plus IBM Plex. Avoid generic dashboard styling, card grids, gradients and extra animation. Taller is not immutable: an approved design RFC may revise typography, colours, tokens and composition. Without one, don't redesign approved screens.
+The current direction is "Damero" (RFC-006.2, pending release approval; it replaces Taller). Details and contrast ratios are in `docs/rfc/RFC-006.2-damero-identity.md`.
+
+- **Tokens** (`src/app/globals.css`): use semantic names only, never hardcoded colours.
+  - Surfaces: `surface`, `surface-raised`, `tile`.
+  - Text: `ink`, `muted`.
+  - Rules: `line`.
+  - Brand: `brand` (burgundy, primary actions), `red` (rules, underlines and the cart badge; never body text, since it is 4.49:1 on surface).
+  - Focus: `focus` (turquoise ink).
+  - Status: `stock-ok`, `stock-low`, `stock-out`, `error`. These stay separate from brand colours.
+- **Type**: Inter Display for headlines and product names, Hanken Grotesk for UI, body and prices (`tabular` numerals). Both are self-hosted.
+- **The lyre is the primary symbol** (`BrandLogo`). The horizontal logo is never smaller than 28 px high; the standalone lyre is used for compact places and never below 24 px in UI.
+- **The checker (`.checker`) is a restrained signature**: hero floor strip, footer edge and small marks only. Never use it as a background pattern.
+- **Composition**: commercial surfaces stay light, with no large burgundy fields.
+  - No eyebrows above headings, no stat strips, no section numbers unless the content is a real sequence (checkout steps).
+  - No one-sided accent bars.
+  - Pill buttons are for actions only.
+- The admin takes tokens, type and logo only. Keep its layout and density.
+
+An approved design RFC may revise any of this. Without one, don't redesign approved screens.
 
 ## Design Skills and Workflow
 

@@ -81,7 +81,7 @@ export function ProductList() {
         title="Productos"
         description="Todo el catálogo de la demo, incluidos borradores y archivados. Los cambios se ven en la tienda de este navegador."
         actions={
-          <Link href="/admin/productos/nuevo" className="inline-flex min-h-11 items-center bg-ink px-5 text-[0.9375rem] font-medium text-paper hover:bg-copper-text">
+          <Link href="/admin/productos/nuevo" className="inline-flex min-h-11 items-center bg-ink px-5 text-[0.9375rem] font-medium text-surface hover:bg-brand">
             Nuevo producto
           </Link>
         }
@@ -131,9 +131,9 @@ export function ProductList() {
         </Select>
       </form>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-rule pb-3">
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
         <p className="text-[0.875rem]" aria-live="polite">
-          <span className="font-mono tabular">{rows.length}</span> {rows.length === 1 ? "producto" : "productos"}
+          <span className="tabular">{rows.length}</span> {rows.length === 1 ? "producto" : "productos"}
         </p>
         <Select id="p-sort" label="Ordenar" value={sort} onChange={(v) => setSort(v as Sort)} inline>
           <option value="nombre">Nombre (A–Z)</option>
@@ -149,7 +149,7 @@ export function ProductList() {
       </div>
 
       {rows.length === 0 ? (
-        <div className="border-b border-rule py-12">
+        <div className="border-b border-line py-12">
           <p>No hay productos con estos filtros.</p>
           <button
             type="button"
@@ -189,21 +189,21 @@ export function ProductList() {
               </thead>
               <tbody>
                 {visible.map((p) => (
-                  <tr key={p.id} data-product-id={p.id} className="hover:bg-ivory/60">
+                  <tr key={p.id} data-product-id={p.id} className="hover:bg-tile/60">
                     <td className={`${TD} py-1.5`}>
                       {p.images[0] && <ProductImage asset={p.images[0]} sizes="40px" tag={false} decorative className="w-10" />}
                     </td>
                     <td className={TD}>
-                      <Link href={`/admin/productos/${p.id}`} className="font-medium hover:text-copper-text">
+                      <Link href={`/admin/productos/${p.id}`} className="font-medium hover:text-brand">
                         {p.name}
                       </Link>
                     </td>
-                    <td className={`${TD} font-mono text-[0.75rem]`}>
+                    <td className={`${TD} tabular text-[0.75rem]`}>
                       {p.variants?.length ? `${p.variants.length} variantes` : p.sku}
                     </td>
                     <td className={TD}>{brandName(p.brandSlug)}</td>
                     <td className={TD}>{taxonomy.categories.find((c) => c.slug === p.category)?.shortName}</td>
-                    <td className={`${TD} text-right font-mono tabular whitespace-nowrap`}>
+                    <td className={`${TD} text-right tabular whitespace-nowrap`}>
                       {p.variants && new Set(p.variants.map((v) => v.price)).size > 1 ? "desde " : ""}
                       {formatARS(p.price)}
                     </td>
@@ -222,7 +222,7 @@ export function ProductList() {
             </table>
           </div>
           {/* Mobile list */}
-          <ul className="divide-y divide-rule lg:hidden" data-testid="product-cards">
+          <ul className="divide-y divide-line lg:hidden" data-testid="product-cards">
             {visible.map((p) => (
               <li key={p.id} className="grid grid-cols-[3.5rem_1fr] gap-3 py-3">
                 {p.images[0] && <ProductImage asset={p.images[0]} sizes="56px" tag={false} decorative />}
@@ -230,11 +230,11 @@ export function ProductList() {
                   <Link href={`/admin/productos/${p.id}`} className="block font-medium">
                     {p.name}
                   </Link>
-                  <p className="mt-0.5 font-mono text-[0.75rem] text-stone">
+                  <p className="mt-0.5 tabular text-[0.75rem] text-muted">
                     {p.variants?.length ? `${p.variants.length} variantes` : p.sku} · {brandName(p.brandSlug)}
                   </p>
                   <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem]">
-                    <span className="font-mono tabular">{formatARS(p.price)}</span>
+                    <span className="tabular">{formatARS(p.price)}</span>
                     <StockCell stock={totalStock(p)} />
                     <PublicationBadge value={publicationOf(p)} />
                   </div>
@@ -247,13 +247,13 @@ export function ProductList() {
           </ul>
           {pages > 1 && (
             <nav aria-label="Páginas de productos" className="mt-4 flex items-center justify-between text-[0.875rem]">
-              <button type="button" disabled={current <= 1} onClick={() => setPage(current - 1)} className="min-h-11 underline underline-offset-4 disabled:text-rule disabled:no-underline">
+              <button type="button" disabled={current <= 1} onClick={() => setPage(current - 1)} className="min-h-11 underline underline-offset-4 disabled:text-line disabled:no-underline">
                 Anterior
               </button>
-              <span className="font-mono text-stone tabular">
+              <span className="tabular text-muted">
                 Página {current} de {pages}
               </span>
-              <button type="button" disabled={current >= pages} onClick={() => setPage(current + 1)} className="min-h-11 underline underline-offset-4 disabled:text-rule disabled:no-underline">
+              <button type="button" disabled={current >= pages} onClick={() => setPage(current + 1)} className="min-h-11 underline underline-offset-4 disabled:text-line disabled:no-underline">
                 Siguiente
               </button>
             </nav>
@@ -281,7 +281,7 @@ function RowActions({ product, onPublication }: { product: Product; onPublicatio
           Restaurar<span className="sr-only"> {product.name}</span>
         </button>
       ) : (
-        <button type="button" onClick={() => onPublication(product, "archived")} className="text-copper-text underline underline-offset-2">
+        <button type="button" onClick={() => onPublication(product, "archived")} className="text-brand underline underline-offset-2">
           Archivar<span className="sr-only"> {product.name}</span>
         </button>
       )}
@@ -306,7 +306,7 @@ function Select({
 }) {
   return (
     <div className={inline ? "flex items-center gap-2" : ""}>
-      <label htmlFor={id} className={inline ? "text-[0.8125rem] text-stone" : "sr-only"}>
+      <label htmlFor={id} className={inline ? "text-[0.8125rem] text-muted" : "sr-only"}>
         {label}
       </label>
       <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={inline ? `${SELECT} w-auto` : SELECT}>

@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Checkout de demostración" };
 
 export default function CheckoutPage() {
   return (
-    <div className="container-taller pb-16">
+    <div className="container-page pb-16">
       <PageHeader
         crumbs={[{ label: "Inicio", href: "/" }, { label: "Carrito", href: "/carrito" }, { label: "Checkout" }]}
         title="Checkout"

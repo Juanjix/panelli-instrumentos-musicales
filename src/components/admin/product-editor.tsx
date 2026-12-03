@@ -144,8 +144,8 @@ export function ProductEditor({ productId }: { productId?: string }) {
   if (productId && !existing) {
     return (
       <div className="py-10">
-        <h1 className="font-serif text-[2rem]">No encontramos ese producto.</h1>
-        <p className="mt-2 text-stone">Puede que se haya restablecido la demo en este navegador.</p>
+        <h1 className="font-display font-semibold text-[2rem]">No encontramos ese producto.</h1>
+        <p className="mt-2 text-muted">Puede que se haya restablecido la demo en este navegador.</p>
         <Link href="/admin/productos" className="mt-6 inline-flex min-h-11 items-center underline underline-offset-4">
           Volver a productos
         </Link>
@@ -306,7 +306,7 @@ function EditorForm({ existing }: { existing: Product | null }) {
       />
       <div role="status" aria-live="polite" className="empty:hidden">
         {message && (
-          <p className="mb-6 border-l-2 border-copper-text py-1 pl-3 text-[0.875rem]" data-testid="editor-message">
+          <p className="mb-6 border-l-2 border-brand py-1 pl-3 text-[0.875rem]" data-testid="editor-message">
             {message}
           </p>
         )}
@@ -315,7 +315,7 @@ function EditorForm({ existing }: { existing: Product | null }) {
       <div className="grid gap-10 lg:grid-cols-12 [&>*]:min-w-0">
         <div className="space-y-8 lg:col-span-8">
           <fieldset className="grid gap-4 sm:grid-cols-2">
-            <legend className="mb-3 font-serif text-[1.375rem]">Datos del producto</legend>
+            <legend className="mb-3 font-display font-semibold text-[1.375rem]">Datos del producto</legend>
             <div className="sm:col-span-2">
               <Field id="f-name" label="Nombre completo" error={err("name")} hint="Como se muestra en la tienda, p. ej. «Marca Demo Pedal Overdrive».">
                 <input id="f-name" className={INPUT} value={d.name} onChange={(e) => set("name", e.target.value)} aria-invalid={inv("name")} required />
@@ -392,7 +392,7 @@ function EditorForm({ existing }: { existing: Product | null }) {
           </fieldset>
 
           <fieldset>
-            <legend className="mb-3 font-serif text-[1.375rem]">Precio, stock y variantes</legend>
+            <legend className="mb-3 font-display font-semibold text-[1.375rem]">Precio, stock y variantes</legend>
             <label className="mb-4 flex items-center gap-3 text-[0.9375rem]">
               <input
                 type="checkbox"
@@ -416,13 +416,13 @@ function EditorForm({ existing }: { existing: Product | null }) {
             {!d.hasVariants ? (
               <div className="grid gap-4 sm:grid-cols-3">
                 <Field id="f-sku" label="SKU" error={err("sku")}>
-                  <input id="f-sku" className={`${INPUT} font-mono`} value={d.sku} onChange={(e) => set("sku", e.target.value.toUpperCase())} aria-invalid={inv("sku")} />
+                  <input id="f-sku" className={`${INPUT} tabular`} value={d.sku} onChange={(e) => set("sku", e.target.value.toUpperCase())} aria-invalid={inv("sku")} />
                 </Field>
                 <Field id="f-price" label="Precio (ARS, sin centavos)" error={err("price")} hint={isPrice(int(d.price)) ? formatARS(int(d.price)) : undefined}>
-                  <input id="f-price" inputMode="numeric" className={`${INPUT} font-mono`} value={d.price} onChange={(e) => set("price", e.target.value)} aria-invalid={inv("price")} />
+                  <input id="f-price" inputMode="numeric" className={`${INPUT} tabular`} value={d.price} onChange={(e) => set("price", e.target.value)} aria-invalid={inv("price")} />
                 </Field>
                 <Field id="f-stock" label="Stock" error={err("stock")}>
-                  <input id="f-stock" inputMode="numeric" className={`${INPUT} font-mono`} value={d.stock} onChange={(e) => set("stock", e.target.value)} aria-invalid={inv("stock")} />
+                  <input id="f-stock" inputMode="numeric" className={`${INPUT} tabular`} value={d.stock} onChange={(e) => set("stock", e.target.value)} aria-invalid={inv("stock")} />
                 </Field>
               </div>
             ) : (
@@ -432,32 +432,32 @@ function EditorForm({ existing }: { existing: Product | null }) {
                     <input id="f-vlabel" className={INPUT} value={d.variantLabel} onChange={(e) => set("variantLabel", e.target.value)} />
                   </Field>
                 </div>
-                {errors.variants && <p className="mt-3 text-[0.8125rem] text-copper-text">{errors.variants}</p>}
+                {errors.variants && <p className="mt-3 text-[0.8125rem] text-error">{errors.variants}</p>}
                 <ol className="mt-4 space-y-3">
                   {d.variants.map((v, i) => (
-                    <li key={i} className="grid gap-3 border-t border-rule pt-3 sm:grid-cols-[1.4fr_1fr_1fr_0.7fr_auto_auto] sm:items-end" data-testid="variant-row">
+                    <li key={i} className="grid gap-3 border-t border-line pt-3 sm:grid-cols-[1.4fr_1fr_1fr_0.7fr_auto_auto] sm:items-end" data-testid="variant-row">
                       <Field id={`v-${i}-label`} label={`Variante ${i + 1}`} error={err(`variants.${i}.label`)}>
                         <input id={`v-${i}-label`} className={INPUT} value={v.label} onChange={(e) => setVariant(i, { label: e.target.value })} aria-invalid={inv(`variants.${i}.label`)} />
                       </Field>
                       <Field id={`v-${i}-sku`} label="SKU" error={err(`variants.${i}.sku`)}>
-                        <input id={`v-${i}-sku`} className={`${INPUT} font-mono`} value={v.sku} onChange={(e) => setVariant(i, { sku: e.target.value.toUpperCase() })} aria-invalid={inv(`variants.${i}.sku`)} />
+                        <input id={`v-${i}-sku`} className={`${INPUT} tabular`} value={v.sku} onChange={(e) => setVariant(i, { sku: e.target.value.toUpperCase() })} aria-invalid={inv(`variants.${i}.sku`)} />
                       </Field>
                       <Field id={`v-${i}-price`} label="Precio" error={err(`variants.${i}.price`)}>
-                        <input id={`v-${i}-price`} inputMode="numeric" className={`${INPUT} font-mono`} value={v.price} onChange={(e) => setVariant(i, { price: e.target.value })} aria-invalid={inv(`variants.${i}.price`)} />
+                        <input id={`v-${i}-price`} inputMode="numeric" className={`${INPUT} tabular`} value={v.price} onChange={(e) => setVariant(i, { price: e.target.value })} aria-invalid={inv(`variants.${i}.price`)} />
                       </Field>
                       <Field id={`v-${i}-stock`} label="Stock" error={err(`variants.${i}.stock`)}>
-                        <input id={`v-${i}-stock`} inputMode="numeric" className={`${INPUT} font-mono`} value={v.stock} onChange={(e) => setVariant(i, { stock: e.target.value })} aria-invalid={inv(`variants.${i}.stock`)} />
+                        <input id={`v-${i}-stock`} inputMode="numeric" className={`${INPUT} tabular`} value={v.stock} onChange={(e) => setVariant(i, { stock: e.target.value })} aria-invalid={inv(`variants.${i}.stock`)} />
                       </Field>
                       <div>
                         <label htmlFor={`v-${i}-swatch`} className="mb-1.5 block text-[0.8125rem] font-medium">
                           Muestra
                         </label>
-                        <input id={`v-${i}-swatch`} type="color" value={v.swatch} onChange={(e) => setVariant(i, { swatch: e.target.value })} className="h-11 w-14 border border-ink/70 bg-paper" />
+                        <input id={`v-${i}-swatch`} type="color" value={v.swatch} onChange={(e) => setVariant(i, { swatch: e.target.value })} className="h-11 w-14 border border-ink/70 bg-surface" />
                       </div>
                       <button
                         type="button"
                         onClick={() => setD((prev) => ({ ...prev, variants: prev.variants.filter((_, j) => j !== i) }))}
-                        className="inline-flex min-h-11 items-center gap-1.5 text-[0.8125rem] text-copper-text"
+                        className="inline-flex min-h-11 items-center gap-1.5 text-[0.8125rem] text-brand"
                         aria-label={`Quitar variante ${i + 1}`}
                       >
                         <Trash2 aria-hidden className="size-4" strokeWidth={1.6} />
@@ -477,7 +477,7 @@ function EditorForm({ existing }: { existing: Product | null }) {
                 >
                   <Plus aria-hidden className="size-4" strokeWidth={1.6} /> Agregar variante
                 </button>
-                <p className="mt-3 text-[0.75rem] text-stone">
+                <p className="mt-3 text-[0.75rem] text-muted">
                   Con variantes, el stock del producto es la suma de sus variantes y el precio que se muestra es el menor.
                 </p>
               </div>
@@ -487,19 +487,19 @@ function EditorForm({ existing }: { existing: Product | null }) {
 
         <aside className="space-y-8 lg:col-span-4">
           <fieldset>
-            <legend className="mb-3 font-serif text-[1.375rem]">Publicación</legend>
+            <legend className="mb-3 font-display font-semibold text-[1.375rem]">Publicación</legend>
             <div className="space-y-2">
               {(["published", "draft", "archived"] as const).map((p) => (
                 <label key={p} className="flex items-center gap-3 text-[0.9375rem]">
                   <input type="radio" name="publicacion" className="size-4 accent-ink" checked={d.publication === p} onChange={() => set("publication", p)} />
                   <PublicationBadge value={p} />
-                  <span className="text-[0.8125rem] text-stone">
+                  <span className="text-[0.8125rem] text-muted">
                     {p === "published" ? "Visible y a la venta" : p === "draft" ? "Oculto, en preparación" : "Retirado, no se vende"}
                   </span>
                 </label>
               ))}
             </div>
-            <div className="mt-5 space-y-2 border-t border-rule pt-4">
+            <div className="mt-5 space-y-2 border-t border-line pt-4">
               <label className="flex items-center gap-3 text-[0.9375rem]">
                 <input type="checkbox" className="size-4 accent-ink" checked={d.featured} onChange={(e) => set("featured", e.target.checked)} />
                 Destacado (sección «Instrumentos destacados»)
@@ -512,7 +512,7 @@ function EditorForm({ existing }: { existing: Product | null }) {
           </fieldset>
 
           <fieldset>
-            <legend className="mb-3 font-serif text-[1.375rem]">Imagen</legend>
+            <legend className="mb-3 font-display font-semibold text-[1.375rem]">Imagen</legend>
             <div className="w-56">
               <ProductImage asset={preview} sizes="224px" />
             </div>
@@ -531,11 +531,11 @@ function EditorForm({ existing }: { existing: Product | null }) {
                   <label htmlFor="f-color" className="mb-1.5 block text-[0.8125rem] font-medium">
                     Color de la ilustración
                   </label>
-                  <input id="f-color" type="color" value={d.color} onChange={(e) => set("color", e.target.value)} className="h-11 w-20 border border-ink/70 bg-paper" />
+                  <input id="f-color" type="color" value={d.color} onChange={(e) => set("color", e.target.value)} className="h-11 w-20 border border-ink/70 bg-surface" />
                 </div>
               </div>
             ) : (
-              <p className="mt-3 text-[0.8125rem] text-stone">
+              <p className="mt-3 text-[0.8125rem] text-muted">
                 Se conservan las {existing.images.length} imágenes del manifiesto de assets. Cambiar imágenes queda fuera de
                 esta demo.
               </p>
@@ -543,7 +543,7 @@ function EditorForm({ existing }: { existing: Product | null }) {
           </fieldset>
 
           {!isNew && existing.specs.length > 0 && (
-            <div className="text-[0.8125rem] text-stone">
+            <div className="text-[0.8125rem] text-muted">
               <p className="font-medium text-ink">Características</p>
               <p className="mt-1">Se conservan las {existing.specs.length} características verificadas de la ficha. No se editan desde acá.</p>
             </div>

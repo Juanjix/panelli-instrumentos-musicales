@@ -10,14 +10,14 @@ export const metadata: Metadata = {
 
 export default function ConfirmationPage() {
   return (
-    <div className="container-taller pb-16">
+    <div className="container-page pb-16">
       <div className="pt-6 pb-6 sm:pt-8">
         <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Pedido de demostración" }]} />
       </div>
       <Suspense
         fallback={
           <div className="border-t border-ink py-10">
-            <p className="text-stone">Buscando el pedido…</p>
+            <p className="text-muted">Buscando el pedido…</p>
           </div>
         }
       >

@@ -73,7 +73,7 @@ export function CatalogResultsView({ result, query, basePath, category, categori
                   <Link
                     href={href(basePath, { ...query, subcategory: s.slug }, fixed)}
                     aria-current={active ? "page" : undefined}
-                    className={`-mb-px flex min-h-12 items-center border-b-2 ${active ? "border-copper font-medium" : "border-transparent hover:border-rule"}`}
+                    className={`-mb-px flex min-h-12 items-center border-b-2 ${active ? "border-red font-medium" : "border-transparent hover:border-line"}`}
                   >
                     {s.name}
                   </Link>
@@ -84,11 +84,11 @@ export function CatalogResultsView({ result, query, basePath, category, categori
         </nav>
       )}
 
-      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-rule py-4">
+      <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line py-4">
         <p className="text-[0.9375rem]" aria-live="polite">
-          <span className="font-mono tabular">{result.total}</span> {result.total === 1 ? "producto" : "productos"}
+          <span className="tabular">{result.total}</span> {result.total === 1 ? "producto" : "productos"}
           {query.q && (
-            <span className="text-stone">
+            <span className="text-muted">
               {" "}
               para «{query.q}»
             </span>
@@ -110,14 +110,14 @@ export function CatalogResultsView({ result, query, basePath, category, categori
               key={c.href + c.label}
               href={c.href}
               scroll={false}
-              className="inline-flex min-h-9 items-center gap-2 border border-ink px-3 text-[0.8125rem] hover:bg-ink hover:text-paper"
+              className="inline-flex min-h-9 items-center gap-2 rounded-full border border-ink px-3.5 text-[0.875rem] hover:bg-ink hover:text-surface"
               aria-label={`Quitar filtro ${c.label}`}
             >
               {c.label}
               <X aria-hidden className="size-3.5" strokeWidth={1.8} />
             </Link>
           ))}
-          <Link href={clearHref} scroll={false} className="ml-2 min-h-9 content-center text-[0.8125rem] text-copper-text underline underline-offset-4">
+          <Link href={clearHref} scroll={false} className="ml-2 min-h-9 content-center text-[0.8125rem] text-brand underline underline-offset-4">
             Limpiar filtros
           </Link>
         </div>
@@ -146,17 +146,17 @@ export function CatalogResultsView({ result, query, basePath, category, categori
             {pageCount > 1 && (
               <nav aria-label="Páginas de resultados" className="mt-12 flex items-center justify-between gap-4 border-t border-ink pt-5 text-[0.9375rem]">
                 {page > 1 ? (
-                  <Link href={pageHref(basePath, query, fixed, page - 1)} className="inline-flex min-h-11 items-center border-b border-copper">
+                  <Link href={pageHref(basePath, query, fixed, page - 1)} className="inline-flex min-h-11 items-center border-b border-red">
                     Anterior
                   </Link>
                 ) : (
                   <span />
                 )}
-                <p className="font-mono text-[0.8125rem] text-stone tabular">
+                <p className="tabular text-[0.8125rem] text-muted">
                   Página {page} de {pageCount}
                 </p>
                 {page < pageCount ? (
-                  <Link href={pageHref(basePath, query, fixed, page + 1)} className="inline-flex min-h-11 items-center border-b border-copper">
+                  <Link href={pageHref(basePath, query, fixed, page + 1)} className="inline-flex min-h-11 items-center border-b border-red">
                     Siguiente
                   </Link>
                 ) : (
@@ -167,15 +167,15 @@ export function CatalogResultsView({ result, query, basePath, category, categori
             </>
           ) : (
             <div className="border-t border-ink py-14">
-              <p className="font-serif text-h2">No encontramos productos con estos filtros.</p>
-              <p className="mt-4 max-w-[48ch] text-stone">
+              <p className="font-display font-semibold text-h2">No encontramos productos con estos filtros.</p>
+              <p className="mt-4 max-w-[48ch] text-muted">
                 Probá con otra marca, ampliá el rango de precio o buscá por categoría.
               </p>
               <div className="mt-7 flex flex-wrap gap-4">
-                <Link href={clearHref} className="inline-flex min-h-12 items-center bg-ink px-6 text-[0.9375rem] font-medium text-paper">
+                <Link href={clearHref} className="inline-flex min-h-12 items-center rounded-full bg-brand px-7 text-[0.9375rem] font-semibold text-surface hover:bg-brand-deep">
                   Limpiar filtros
                 </Link>
-                <Link href="/productos" className="inline-flex min-h-12 items-center border-b border-copper text-[0.9375rem]">
+                <Link href="/productos" className="inline-flex min-h-12 items-center border-b border-red text-[0.9375rem]">
                   Ver todo el catálogo
                 </Link>
               </div>

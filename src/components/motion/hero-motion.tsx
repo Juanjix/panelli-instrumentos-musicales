@@ -8,7 +8,10 @@ let heroPlayed = false;
 
 /**
  * Wraps the server-rendered hero. Targets are found by data attributes:
- * data-hero="eyebrow|line|lead|cta|facts|media|instrument|grid|numeral|text".
+ * data-hero="line|lead|cta|media|photo|sign|floor|caption|text".
+ *
+ * One orchestrated moment: the headline rises, the salon photo opens, the
+ * night sign settles on it and the floor tiles are laid under the photo.
  */
 export function HeroMotion({
   children,
@@ -39,89 +42,44 @@ export function HeroMotion({
           markDone(animated);
         },
       });
+      // Only tween targets that exist (no GSAP "target not found" warnings).
+      const add = (
+        k: string,
+        from: gsap.TweenVars,
+        to: gsap.TweenVars,
+        at?: gsap.Position,
+      ) => {
+        const t = q(k);
+        if (t.length) tl.fromTo(t, from, to, at);
+      };
+      const wide = window.matchMedia(MQ.wide).matches;
       // The hero copy holds the LCP element on phones: it stays painted there
-      // and only gets the eyebrow/line/lead reveal from tablet width up.
-      if (window.matchMedia(MQ.wide).matches) {
-        tl.fromTo(
-          q("eyebrow"),
-          { autoAlpha: 0, y: 10 },
-          { autoAlpha: 1, y: 0, duration: 0.5 },
-        )
-          .fromTo(
-            q("line"),
-            { yPercent: 105, autoAlpha: 1 },
-            { yPercent: 0, duration: 1, stagger: 0.09, ease: "power4.out" },
-            "-=0.25",
-          )
-          .fromTo(
-            q("lead"),
-            { autoAlpha: 0, y: 14 },
-            { autoAlpha: 1, y: 0, duration: 0.6 },
-            "-=0.55",
-          );
-      }
-      tl.fromTo(
-        q("cta"),
-        { autoAlpha: 0, y: 14 },
-        { autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.08 },
-        "-=0.4",
-      )
-        .fromTo(
-          q("facts"),
-          { autoAlpha: 0 },
-          { autoAlpha: 1, duration: 0.6 },
-          "-=0.3",
-        )
-        .fromTo(
-          q("media"),
+      // and only gets the line/lead reveal from tablet width up. The photo
+      // reveal is also desktop-only so the mobile LCP image is never clipped.
+      if (wide) {
+        add("line", { yPercent: 105, autoAlpha: 1 }, { yPercent: 0, duration: 1, stagger: 0.09, ease: "power4.out" });
+        add("lead", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.6 }, "-=0.55");
+        add(
+          "media",
           { clipPath: "inset(0 0 0 100%)" },
-          {
-            clipPath: "inset(0 0 0 0%)",
-            duration: 1.1,
-            ease: "power3.inOut",
-            clearProps: "clipPath",
-          },
-          0.15,
-        )
-        .fromTo(
-          q("caption"),
-          { autoAlpha: 0 },
-          { autoAlpha: 1, duration: 0.5 },
-          "-=0.5",
-        );
-      // The photo hero (RFC-005.1) has no illustrated instrument.
-      const instrument = q("instrument");
-      if (instrument.length) {
-        tl.fromTo(
-          instrument,
-          { scale: 1.1, rotate: -6, autoAlpha: 0 },
-          { scale: 1, rotate: 0, autoAlpha: 1, duration: 1.2, ease: "power3.out" },
-          0.45,
+          { clipPath: "inset(0 0 0 0%)", duration: 1.1, ease: "power3.inOut", clearProps: "clipPath" },
+          0.1,
         );
       }
+      add("cta", { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.55, stagger: 0.08 }, wide ? "-=0.4" : 0);
+      add("sign", { autoAlpha: 0, y: 18, rotate: -2 }, { autoAlpha: 1, y: 0, rotate: 0, duration: 0.7 }, wide ? 0.75 : 0.1);
+      add("floor", { scaleX: 0, autoAlpha: 1 }, { scaleX: 1, duration: 0.9, ease: "steps(12)" }, wide ? 0.85 : 0.2);
+      add("caption", { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5 }, "-=0.3");
       return () => tl.progress(1);
     });
 
-    // Scroll-linked depth: instrument, background grid and numeral move at
-    // different rates. Desktop/tablet only.
+    // Scroll-linked depth (tablet and up): the photo drifts, the copy lifts.
     mm.add(MQ.parallax, () => {
-      const trigger = {
-        trigger: root,
-        start: "top top",
-        end: "bottom top",
-        scrub: 0.6,
-      };
-      const instrument = q("instrument");
-      if (instrument.length) {
-        gsap.to(instrument, { yPercent: -7, ease: "none", scrollTrigger: trigger });
-      }
-      gsap.to(q("grid"), { yPercent: 6, ease: "none", scrollTrigger: trigger });
-      gsap.to(q("numeral"), {
-        yPercent: 22,
-        ease: "none",
-        scrollTrigger: trigger,
-      });
-      gsap.to(q("text"), { y: -36, ease: "none", scrollTrigger: trigger });
+      const trigger = { trigger: root, start: "top top", end: "bottom top", scrub: 0.6 };
+      const photo = q("photo");
+      if (photo.length) gsap.to(photo, { yPercent: 5, ease: "none", scrollTrigger: trigger });
+      const text = q("text");
+      if (text.length) gsap.to(text, { y: -36, ease: "none", scrollTrigger: trigger });
     });
 
     mm.ready();

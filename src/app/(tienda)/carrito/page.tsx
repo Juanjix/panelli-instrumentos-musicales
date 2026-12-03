@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Carrito" };
 
 export default function CartPage() {
   return (
-    <div className="container-taller pb-16">
+    <div className="container-page pb-16">
       <PageHeader crumbs={[{ label: "Inicio", href: "/" }, { label: "Carrito" }]} title="Carrito" />
       <CartView />
     </div>

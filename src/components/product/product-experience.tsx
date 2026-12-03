@@ -2,7 +2,7 @@
 
 import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { ArrowRight, Expand, Minus, Plus, X } from "lucide-react";
+import { ArrowRight, Check, CircleAlert, Expand, Minus, Plus, X } from "lucide-react";
 import type { ImageAsset, Product, ProductVariant } from "@/domain/types";
 import { cartErrorMessage, purchasablesFor, type SkuIndex } from "@/domain/cart";
 import { formatARS, totalStock } from "@/lib/format";
@@ -22,7 +22,7 @@ type Feedback = { kind: "ok" | "error"; text: string } | null;
 /** Swatch from the variant's appearance metadata, never from its images. */
 function swatch(v: ProductVariant) {
   const a = v.appearance;
-  if (!a) return { background: "#EDEAE1" };
+  if (!a) return { background: "var(--color-tile)" };
   return a.swatchAccent
     ? {
         background: `radial-gradient(circle at 50% 55%, ${a.swatchAccent} 0 40%, ${a.swatch} 100%)`,
@@ -69,16 +69,20 @@ export function ProductExperience({ product, brandName, unavailable = false }: P
     <div className="grid gap-y-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-8">
       {/* Title block: first on mobile, right column on desktop. */}
       <div className="order-1 lg:col-span-5 lg:col-start-8 lg:row-start-1">
-        <p className="label text-stone">{brandName}</p>
-        <h1 className="mt-3 font-serif text-h1">{product.model}</h1>
-        <p className="mt-3 font-mono text-[0.6875rem] text-stone">SKU {sku}</p>
-        <div className="mt-6 flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-ink pt-5">
-          <p className="font-mono text-[1.625rem] tabular" aria-label={`Precio ${formatARS(price)}`} data-testid="product-price">
+        <p className="text-[1rem] font-medium text-muted">{brandName}</p>
+        <h1 className="mt-1 font-display text-h1 font-bold">{product.model}</h1>
+        <p className="mt-2 text-[0.8125rem] text-muted tabular">SKU {sku}</p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-ink pt-5">
+          <p
+            className="font-display text-[2rem] leading-none font-bold tracking-[-0.025em] tabular"
+            aria-label={`Precio ${formatARS(price)}`}
+            data-testid="product-price"
+          >
             {formatARS(price)}
           </p>
-          <StockIndicator stock={stock} className="text-[0.875rem]" />
+          <StockIndicator stock={stock} className="text-[0.9375rem]" />
         </div>
-        <p className="mt-2 text-[0.75rem] text-stone">Precio y stock de demostración.</p>
+        <p className="mt-2 text-[0.8125rem] text-muted">Precio y stock de demostración.</p>
       </div>
 
       <div className="order-2 lg:col-span-7 lg:row-span-2 lg:row-start-1">
@@ -86,12 +90,12 @@ export function ProductExperience({ product, brandName, unavailable = false }: P
       </div>
 
       <div className="order-3 lg:col-span-5 lg:col-start-8 lg:row-start-2">
-        <p className="max-w-[48ch] text-[1rem] leading-relaxed">{product.summary}</p>
+        <p className="max-w-[48ch] text-[1.0625rem] leading-relaxed">{product.summary}</p>
 
         {variants.length > 1 && (
           <fieldset className="mt-8">
-            <legend className="text-[0.875rem]">
-              {product.variantLabel ?? "Opción"}: <span className="font-medium">{variant?.label}</span>
+            <legend className="text-[0.9375rem] text-muted">
+              {product.variantLabel ?? "Opción"}: <span className="font-semibold text-ink">{variant?.label}</span>
             </legend>
             <div className="mt-3 flex flex-wrap gap-3">
               {variants.map((v) => (
@@ -110,7 +114,7 @@ export function ProductExperience({ product, brandName, unavailable = false }: P
                   />
                   <span
                     aria-hidden
-                    className="block size-11 border border-rule outline-offset-2 peer-checked:outline-2 peer-checked:outline-ink peer-focus-visible:outline-2 peer-focus-visible:outline-copper-text"
+                    className="block size-11 rounded-full border border-ink/20 outline-offset-2 peer-checked:outline-2 peer-checked:outline-ink peer-focus-visible:outline-2 peer-focus-visible:outline-focus"
                     style={swatch(v)}
                   />
                   <span className="sr-only">
@@ -119,7 +123,7 @@ export function ProductExperience({ product, brandName, unavailable = false }: P
                   </span>
                   {v.stock <= 0 && (
                     <span aria-hidden className="pointer-events-none absolute inset-0 grid place-items-center">
-                      <span className="h-px w-[130%] rotate-[-45deg] bg-ink" />
+                      <span className="h-px w-[100%] rotate-[-45deg] bg-ink" />
                     </span>
                   )}
                 </label>
@@ -131,17 +135,17 @@ export function ProductExperience({ product, brandName, unavailable = false }: P
         {unavailable ? (
           <div className="mt-8 border-t border-ink pt-5" data-testid="product-unavailable">
             <p className="font-medium">Este producto no está disponible para la venta.</p>
-            <p className="mt-1 text-[0.875rem] text-stone">Fue retirado del catálogo de la demo. Mirá otras opciones en el catálogo.</p>
+            <p className="mt-1 text-[0.875rem] text-muted">Fue retirado del catálogo de la demo. Mirá otras opciones en el catálogo.</p>
           </div>
         ) : stock > 0 && purchasable ? (
           <div className="mt-8">
             <div className="flex flex-wrap items-stretch gap-3">
-              <div className="flex items-center border border-ink" role="group" aria-label="Cantidad">
+              <div className="flex items-center rounded-full border border-ink" role="group" aria-label="Cantidad">
                 <button
                   type="button"
                   onClick={() => setQty(safeQty - 1)}
                   disabled={safeQty <= 1}
-                  className="grid size-12 place-items-center disabled:text-rule"
+                  className="grid size-12 place-items-center disabled:text-line"
                   aria-label="Restar una unidad"
                 >
                   <Minus aria-hidden className="size-4" strokeWidth={1.6} />
@@ -149,7 +153,7 @@ export function ProductExperience({ product, brandName, unavailable = false }: P
                 <output
                   aria-live="polite"
                   aria-label="Cantidad a agregar"
-                  className="w-10 text-center font-mono tabular"
+                  className="w-10 text-center tabular"
                 >
                   {safeQty}
                 </output>
@@ -157,7 +161,7 @@ export function ProductExperience({ product, brandName, unavailable = false }: P
                   type="button"
                   onClick={() => setQty(safeQty + 1)}
                   disabled={safeQty >= remaining}
-                  className="grid size-12 place-items-center disabled:text-rule"
+                  className="grid size-12 place-items-center disabled:text-line"
                   aria-label="Sumar una unidad"
                 >
                   <Plus aria-hidden className="size-4" strokeWidth={1.6} />
@@ -166,13 +170,13 @@ export function ProductExperience({ product, brandName, unavailable = false }: P
               <button
                 type="button"
                 onClick={addToCart}
-                className="min-h-12 flex-1 bg-ink px-6 text-[0.9375rem] font-medium text-paper hover:bg-copper-text"
+                className="min-h-12 flex-1 rounded-full bg-brand px-6 text-[1rem] font-semibold text-surface transition-colors hover:bg-brand-deep"
               >
                 Agregar al carrito
               </button>
             </div>
             {inCart > 0 && (
-              <p className="mt-3 text-[0.8125rem] text-stone">
+              <p className="mt-3 text-[0.8125rem] text-muted">
                 Ya tenés {inCart} {inCart === 1 ? "unidad" : "unidades"} en el carrito
                 {remaining === 0 ? ": es todo el stock disponible." : "."}
               </p>
@@ -180,15 +184,22 @@ export function ProductExperience({ product, brandName, unavailable = false }: P
             <div aria-live="polite" role="status" className="empty:hidden">
               {feedback && (
                 <p
-                  className={`mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-l-2 py-1 pl-3 text-[0.875rem] ${
-                    feedback.kind === "ok" ? "border-copper-text" : "border-ink"
+                  className={`mt-4 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-lg border px-3.5 py-2.5 text-[0.9375rem] ${
+                    feedback.kind === "ok" ? "border-stock-ok/40 bg-surface-raised" : "border-error/40 bg-surface-raised text-error"
                   }`}
                 >
-                  <span>{feedback.text}</span>
+                  <span className="inline-flex items-start gap-2">
+                    {feedback.kind === "ok" ? (
+                      <Check aria-hidden className="mt-0.5 size-4 shrink-0 text-stock-ok" strokeWidth={2} />
+                    ) : (
+                      <CircleAlert aria-hidden className="mt-0.5 size-4 shrink-0" strokeWidth={2} />
+                    )}
+                    {feedback.text}
+                  </span>
                   {feedback.kind === "ok" && (
                     <Link
                       href="/carrito"
-                      className="inline-flex items-center gap-1.5 border-b border-copper pb-0.5 font-medium"
+                      className="inline-flex items-center gap-1.5 font-semibold underline decoration-red decoration-2 underline-offset-4"
                     >
                       Ver carrito
                       <ArrowRight aria-hidden className="size-3.5" strokeWidth={1.6} />
@@ -201,7 +212,7 @@ export function ProductExperience({ product, brandName, unavailable = false }: P
         ) : (
           <div className="mt-8 border-t border-ink pt-5">
             <p className="font-medium">Sin stock por el momento.</p>
-            <p className="mt-1 text-[0.875rem] text-stone">
+            <p className="mt-1 text-[0.875rem] text-muted">
               {variants.length > 1
                 ? "Probá con otro acabado o consultá en el local."
                 : "Consultá disponibilidad en el local."}
@@ -228,7 +239,7 @@ function Gallery({ images, name }: { images: readonly ImageAsset[]; name: string
               onClick={() => setIndex(i)}
               aria-label={`Ver imagen ${i + 1} de ${images.length}`}
               aria-current={i === index ? "true" : undefined}
-              className={`block w-16 border md:w-full ${i === index ? "border-ink" : "border-transparent hover:border-rule"}`}
+              className={`block w-16 border-2 md:w-full ${i === index ? "border-ink" : "border-transparent hover:border-line"}`}
             >
               <ProductImage asset={img} sizes="72px" tag={false} decorative />
             </button>
@@ -240,7 +251,7 @@ function Gallery({ images, name }: { images: readonly ImageAsset[]; name: string
         <button
           type="button"
           onClick={() => dialog.current?.showModal()}
-          className="absolute top-3 right-3 flex min-h-10 items-center gap-2 border border-ink bg-paper px-3 text-[0.8125rem] hover:bg-ink hover:text-paper"
+          className="absolute top-3 right-3 flex min-h-10 items-center gap-2 rounded-full bg-surface/90 px-3.5 text-[0.875rem] font-medium hover:bg-ink hover:text-surface"
         >
           <Expand aria-hidden className="size-4" strokeWidth={1.6} /> Ampliar
         </button>
@@ -248,11 +259,11 @@ function Gallery({ images, name }: { images: readonly ImageAsset[]; name: string
       <dialog
         ref={dialog}
         aria-label={`Imagen ampliada de ${name}`}
-        className="m-auto h-[min(92dvh,60rem)] max-h-none w-[min(96vw,48rem)] max-w-none bg-paper p-0"
+        className="m-auto h-[min(92dvh,60rem)] max-h-none w-[min(96vw,48rem)] max-w-none bg-surface p-0"
       >
         <div className="flex h-full flex-col">
-          <div className="flex items-center justify-between border-b border-ink px-4 py-2">
-            <p className="font-mono text-[0.75rem] text-stone">
+          <div className="flex items-center justify-between border-b border-line px-4 py-2">
+            <p className="text-[0.875rem] text-muted tabular">
               {index + 1} / {images.length}
             </p>
             <button

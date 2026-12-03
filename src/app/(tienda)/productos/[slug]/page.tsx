@@ -30,7 +30,7 @@ export default async function ProductPage({ params }: PageProps<"/productos/[slu
   const sub = category?.subcategories.find((s) => s.slug === product.subcategory);
 
   return (
-    <div className="container-taller">
+    <div className="container-page">
       <div className="pt-6 pb-6 sm:pt-8">
         <Breadcrumbs
           items={[
@@ -48,7 +48,7 @@ export default async function ProductPage({ params }: PageProps<"/productos/[slu
 
       {related.length > 0 && (
         <section aria-labelledby="relacionados" className="mt-20 border-t border-ink pt-8">
-          <h2 id="relacionados" className="font-serif text-h2">
+          <h2 id="relacionados" className="font-display text-h2 font-semibold">
             También te puede interesar
           </h2>
           <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">

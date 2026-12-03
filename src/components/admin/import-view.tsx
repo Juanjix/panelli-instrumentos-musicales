@@ -104,12 +104,12 @@ export function ImportView() {
                 const f = e.dataTransfer.files[0];
                 if (f) void handle(f);
               }}
-              className={`flex flex-col items-center justify-center gap-4 border border-dashed px-6 py-14 text-center ${dragging ? "border-copper-text bg-ivory" : "border-ink"}`}
+              className={`flex flex-col items-center justify-center gap-4 border border-dashed px-6 py-14 text-center ${dragging ? "border-brand bg-tile" : "border-ink"}`}
               data-testid="dropzone"
             >
-              <FileSpreadsheet aria-hidden className="size-8 text-stone" strokeWidth={1.4} />
-              <p className="font-serif text-[1.375rem]">Arrastrá un archivo acá</p>
-              <p className="text-[0.875rem] text-stone">
+              <FileSpreadsheet aria-hidden className="size-8 text-muted" strokeWidth={1.4} />
+              <p className="font-display font-semibold text-[1.375rem]">Arrastrá un archivo acá</p>
+              <p className="text-[0.875rem] text-muted">
                 CSV (coma o punto y coma) o XLSX · hasta {IMPORT_LIMITS.maxBytes / 1048576} MB y{" "}
                 {IMPORT_LIMITS.maxRows.toLocaleString("es-AR")} filas
               </p>
@@ -132,7 +132,7 @@ export function ImportView() {
             <div role="status" aria-live="polite" className="empty:hidden">
               {stage.name === "reading" && <p className="mt-4 text-[0.875rem]">Leyendo «{stage.file}»…</p>}
               {stage.name === "error" && (
-                <p className="mt-4 border-l-2 border-copper-text py-1 pl-3 text-[0.875rem]" data-testid="import-error">
+                <p className="mt-4 border-l-2 border-brand py-1 pl-3 text-[0.875rem]" data-testid="import-error">
                   No pudimos leer «{stage.file}»: {stage.error}
                 </p>
               )}
@@ -140,14 +140,14 @@ export function ImportView() {
           </div>
           <aside className="space-y-8 lg:col-span-5">
             <section aria-labelledby="ejemplos">
-              <h2 id="ejemplos" className="font-serif text-[1.375rem]">
+              <h2 id="ejemplos" className="font-display font-semibold text-[1.375rem]">
                 Archivos de ejemplo
               </h2>
-              <p className="mt-1 text-[0.8125rem] text-stone">Datos ficticios de «Marca Demo», listos para la presentación.</p>
-              <ul className="mt-3 divide-y divide-rule border-y border-rule text-[0.9375rem]">
+              <p className="mt-1 text-[0.8125rem] text-muted">Datos ficticios de «Marca Demo», listos para la presentación.</p>
+              <ul className="mt-3 divide-y divide-line border-y border-line text-[0.9375rem]">
                 {FIXTURES.map((f) => (
                   <li key={f.href}>
-                    <a href={f.href} download className="flex min-h-11 items-center justify-between gap-3 hover:text-copper-text">
+                    <a href={f.href} download className="flex min-h-11 items-center justify-between gap-3 hover:text-brand">
                       {f.label}
                       <Download aria-hidden className="size-4" strokeWidth={1.6} />
                     </a>
@@ -156,7 +156,7 @@ export function ImportView() {
               </ul>
             </section>
             <section aria-labelledby="formato">
-              <h2 id="formato" className="font-serif text-[1.375rem]">
+              <h2 id="formato" className="font-display font-semibold text-[1.375rem]">
                 Formato
               </h2>
               <div className="mt-3 overflow-x-auto">
@@ -171,7 +171,7 @@ export function ImportView() {
                 <tbody>
                   {IMPORT_COLUMNS.map((c) => (
                     <tr key={c.key}>
-                      <td className={`${TD} font-mono`}>{c.label}</td>
+                      <td className={`${TD} tabular`}>{c.label}</td>
                       <td className={TD}>{c.required === "siempre" ? "Siempre" : c.required === "alta" ? "En altas" : "No"}</td>
                       <td className={TD}>{c.help}</td>
                     </tr>
@@ -179,7 +179,7 @@ export function ImportView() {
                 </tbody>
               </table>
               </div>
-              <p className="mt-3 text-[0.75rem] leading-relaxed text-stone">
+              <p className="mt-3 text-[0.75rem] leading-relaxed text-muted">
                 El SKU decide si la fila es un alta o una actualización. En SKU existentes no se cambian marca, categoría ni
                 modelo; en variantes solo precio y stock. Los precios con puntos, comas o decimales se rechazan para no
                 adivinar montos. No se evalúan fórmulas ni macros.
@@ -207,20 +207,20 @@ export function ImportView() {
 
       {stage.name === "done" && (
         <div className="max-w-2xl border-t border-ink pt-6" role="status" data-testid="import-done">
-          <p className="label text-copper-text">Importación aplicada</p>
-          <h2 className="mt-2 font-serif text-[2rem]">Listo, el catálogo de la demo se actualizó.</h2>
+          <p className="label text-stock-ok">Importación aplicada</p>
+          <h2 className="mt-2 font-display font-semibold text-[2rem]">Listo, el catálogo de la demo se actualizó.</h2>
           <ul className="mt-4 space-y-1 text-[0.9375rem]">
             <li>
-              <span className="font-mono tabular">{stage.plan.summary.new}</span> productos nuevos
+              <span className="tabular">{stage.plan.summary.new}</span> productos nuevos
             </li>
             <li>
-              <span className="font-mono tabular">{stage.plan.summary.updated}</span> SKU actualizados
+              <span className="tabular">{stage.plan.summary.updated}</span> SKU actualizados
             </li>
             <li>
-              <span className="font-mono tabular">{stage.plan.summary.unchanged}</span> filas sin cambios
+              <span className="tabular">{stage.plan.summary.unchanged}</span> filas sin cambios
             </li>
           </ul>
-          <p className="mt-3 text-[0.8125rem] text-stone">
+          <p className="mt-3 text-[0.8125rem] text-muted">
             Guardado en {Math.round(stage.ms)} ms · catálogo local de {(stage.bytes / 1024).toFixed(0)} KB en este navegador.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
@@ -264,7 +264,7 @@ function Preview({
     return (
       <div className="max-w-2xl" data-testid="import-file-errors">
         <p className="font-medium">«{stage.file}» no se puede importar:</p>
-        <ul className="mt-3 list-disc space-y-1 pl-5 text-[0.9375rem] text-copper-text">
+        <ul className="mt-3 list-disc space-y-1 pl-5 text-[0.9375rem] text-error">
           {plan.fileErrors.map((e) => (
             <li key={e}>{e}</li>
           ))}
@@ -293,11 +293,11 @@ function Preview({
         <p className="text-[0.9375rem]">
           Vista previa de <span className="font-medium">«{stage.file}»</span> ({stage.format}) · nada se guardó todavía.
         </p>
-        <p className="font-mono text-[0.75rem] text-stone">
+        <p className="tabular text-[0.75rem] text-muted">
           lectura {Math.round(stage.ms.read)} ms · validación {Math.round(stage.ms.analyze)} ms
         </p>
       </div>
-      <div className="mt-4 grid grid-cols-2 border-t border-l border-rule sm:grid-cols-5" role="tablist" aria-label="Filtrar filas">
+      <div className="mt-4 grid grid-cols-2 border-t border-l border-line sm:grid-cols-5" role="tablist" aria-label="Filtrar filas">
         {counts.map((c) => (
           <button
             key={c.key}
@@ -305,17 +305,17 @@ function Preview({
             role="tab"
             aria-selected={filter === c.key}
             onClick={() => setFilter(c.key)}
-            className={`border-r border-b border-rule p-3 text-left ${filter === c.key ? "bg-ivory" : "hover:bg-ivory/60"}`}
+            className={`border-r border-b border-line p-3 text-left ${filter === c.key ? "bg-tile" : "hover:bg-tile/60"}`}
             data-summary={c.key}
           >
-            <span className="label block text-stone">{c.label}</span>
-            <span className={`mt-2 block font-mono text-[1.375rem] tabular ${c.key === "invalid" && c.n > 0 ? "text-copper-text" : ""}`}>{c.n}</span>
+            <span className="label block text-muted">{c.label}</span>
+            <span className={`mt-2 block tabular text-[1.375rem] ${c.key === "invalid" && c.n > 0 ? "text-error" : ""}`}>{c.n}</span>
           </button>
         ))}
       </div>
 
       {plan.summary.invalid > 0 ? (
-        <p className="mt-4 border-l-2 border-copper-text py-1 pl-3 text-[0.875rem]" data-testid="import-blocked">
+        <p className="mt-4 border-l-2 border-brand py-1 pl-3 text-[0.875rem]" data-testid="import-blocked">
           Hay {plan.summary.invalid} {plan.summary.invalid === 1 ? "fila con errores" : "filas con errores"}. Corregilas en la
           planilla y volvé a cargarla: no se importa nada hasta que todas sean válidas.
         </p>
@@ -339,27 +339,27 @@ function Preview({
           <tbody>
             {visible.map((r) => (
               <tr key={r.row} data-kind={r.kind}>
-                <td className={`${TD} font-mono tabular`}>{r.row}</td>
-                <td className={`${TD} font-mono`}>{r.sku || "—"}</td>
+                <td className={`${TD} tabular`}>{r.row}</td>
+                <td className={`${TD} tabular`}>{r.sku || "—"}</td>
                 <td className={TD}>{r.name || "—"}</td>
                 <td className={TD}>
-                  <span className={r.kind === "invalid" ? "text-copper-text" : r.kind === "unchanged" ? "text-stone" : ""}>{KIND_LABEL[r.kind]}</span>
+                  <span className={r.kind === "invalid" ? "text-error" : r.kind === "unchanged" ? "text-muted" : ""}>{KIND_LABEL[r.kind]}</span>
                 </td>
-                <td className={`${TD} text-right font-mono tabular whitespace-nowrap`}>
+                <td className={`${TD} text-right tabular whitespace-nowrap`}>
                   <Change before={r.before?.price} after={r.after?.price} money />
                 </td>
-                <td className={`${TD} text-right font-mono tabular whitespace-nowrap`}>
+                <td className={`${TD} text-right tabular whitespace-nowrap`}>
                   <Change before={r.before?.stock} after={r.after?.stock} />
                 </td>
                 <td className={TD}>
                   {r.errors.length ? (
-                    <ul className="space-y-0.5 text-copper-text">
+                    <ul className="space-y-0.5 text-error">
                       {r.errors.map((e) => (
                         <li key={e}>{e}</li>
                       ))}
                     </ul>
                   ) : r.fields?.length ? (
-                    <span className="text-stone">Cambia: {r.fields.join(", ")}</span>
+                    <span className="text-muted">Cambia: {r.fields.join(", ")}</span>
                   ) : null}
                 </td>
               </tr>
@@ -369,20 +369,20 @@ function Preview({
       </div>
       {pages > 1 && (
         <nav aria-label="Páginas de la vista previa" className="mt-3 flex items-center justify-between text-[0.875rem]">
-          <button type="button" disabled={current <= 1} onClick={() => setPage(current - 1)} className="min-h-11 underline underline-offset-4 disabled:text-rule disabled:no-underline">
+          <button type="button" disabled={current <= 1} onClick={() => setPage(current - 1)} className="min-h-11 underline underline-offset-4 disabled:text-line disabled:no-underline">
             Anterior
           </button>
-          <span className="font-mono text-stone tabular">
+          <span className="tabular text-muted">
             Página {current} de {pages} · {rows.length} filas
           </span>
-          <button type="button" disabled={current >= pages} onClick={() => setPage(current + 1)} className="min-h-11 underline underline-offset-4 disabled:text-rule disabled:no-underline">
+          <button type="button" disabled={current >= pages} onClick={() => setPage(current + 1)} className="min-h-11 underline underline-offset-4 disabled:text-line disabled:no-underline">
             Siguiente
           </button>
         </nav>
       )}
 
       <div role="alert" className="empty:hidden">
-        {saveError && <p className="mt-4 border-l-2 border-copper-text py-1 pl-3 text-[0.875rem]" role="alert" data-testid="import-save-error">{saveError}</p>}
+        {saveError && <p className="mt-4 border-l-2 border-brand py-1 pl-3 text-[0.875rem]" role="alert" data-testid="import-save-error">{saveError}</p>}
       </div>
       <div className="mt-6 flex flex-wrap gap-3 border-t border-ink pt-5">
         <button type="button" onClick={onConfirm} disabled={!plan.canApply} className={BTN_PRIMARY} data-testid="import-confirm">
@@ -403,7 +403,7 @@ function Change({ before, after, money }: { before?: number; after?: number; mon
   if (before === undefined || before === after) return <>{f(after)}</>;
   return (
     <>
-      <span className="text-stone line-through">{f(before)}</span> → {f(after)}
+      <span className="text-muted line-through">{f(before)}</span> → {f(after)}
     </>
   );
 }

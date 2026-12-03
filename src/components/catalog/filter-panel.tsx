@@ -54,7 +54,7 @@ export function FilterPanel({ basePath, query: serverQuery, facets, fixedCategor
     <div aria-busy={pending} className={pending ? "opacity-60 transition-opacity" : "transition-opacity"}>
       {!fixedCategory && facets.categories.length > 0 && (
         <fieldset className="border-t border-ink pt-3 pb-6">
-          <legend className="label float-left mb-2 w-full text-stone">Categoría</legend>
+          <legend className="float-left mb-2 w-full text-[0.9375rem] font-semibold">Categoría</legend>
           <div className="clear-both">
             <Radio
               id={`${idPrefix}-cat-all`}
@@ -79,7 +79,7 @@ export function FilterPanel({ basePath, query: serverQuery, facets, fixedCategor
       )}
 
       <fieldset className="border-t border-ink pt-3 pb-6">
-        <legend className="label float-left mb-2 w-full text-stone">Marca</legend>
+        <legend className="float-left mb-2 w-full text-[0.9375rem] font-semibold">Marca</legend>
         <div className="clear-both">
           {facets.brands.map((b) => (
             <Check
@@ -101,7 +101,7 @@ export function FilterPanel({ basePath, query: serverQuery, facets, fixedCategor
       </fieldset>
 
       <fieldset className="border-t border-ink pt-3 pb-6">
-        <legend className="label float-left mb-3 w-full text-stone">Precio (ARS)</legend>
+        <legend className="float-left mb-3 w-full text-[0.9375rem] font-semibold">Precio (ARS)</legend>
         <form
           className="clear-both"
           onSubmit={(e) => {
@@ -115,14 +115,14 @@ export function FilterPanel({ basePath, query: serverQuery, facets, fixedCategor
             <PriceInput id={`${idPrefix}-min`} label="Desde" value={min} onChange={setMin} placeholder={String(facets.priceRange.min)} />
             <PriceInput id={`${idPrefix}-max`} label="Hasta" value={max} onChange={setMax} placeholder={String(facets.priceRange.max)} />
           </div>
-          <button type="submit" className="mt-3 min-h-10 w-full border border-ink text-[0.8125rem] font-medium hover:bg-ink hover:text-paper">
+          <button type="submit" className="mt-3 min-h-10 w-full rounded-full border border-ink text-[0.875rem] font-semibold hover:bg-ink hover:text-surface">
             Aplicar precio
           </button>
         </form>
       </fieldset>
 
       <fieldset className="border-t border-ink pt-3 pb-2">
-        <legend className="label float-left mb-2 w-full text-stone">Disponibilidad</legend>
+        <legend className="float-left mb-2 w-full text-[0.9375rem] font-semibold">Disponibilidad</legend>
         <div className="clear-both">
           <Check
             id={`${idPrefix}-stock`}
@@ -151,14 +151,14 @@ export function SortSelect({
   const { go, query: current } = useCatalogNavigation(basePath, fixedCategory, query);
   return (
     <div className="flex items-center gap-2">
-      <label htmlFor={id} className="text-[0.8125rem] text-stone">
+      <label htmlFor={id} className="text-[0.8125rem] text-muted">
         Ordenar
       </label>
       <select
         id={id}
         value={current.sort ?? "relevancia"}
         onChange={(e) => go({ ...current, sort: e.target.value as SortKey })}
-        className="min-h-10 border border-ink bg-paper py-1 pr-8 pl-3 text-[0.875rem]"
+        className="min-h-10 border border-ink bg-surface py-1 pr-8 pl-3 text-[0.875rem]"
       >
         {SORT_OPTIONS.map((o) => (
           <option key={o.value} value={o.value}>
@@ -193,11 +193,11 @@ export function FilterDrawer(props: Omit<PanelProps, "idPrefix"> & { total: numb
       <dialog
         ref={ref}
         aria-labelledby="filtros-titulo"
-        className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-[24rem] bg-paper p-0 text-ink"
+        className="fixed inset-y-0 right-0 left-auto m-0 h-dvh max-h-none w-full max-w-[24rem] bg-surface p-0 text-ink"
       >
         <div className="flex h-full flex-col">
           <div className="flex h-14 items-center justify-between border-b border-ink px-5">
-            <h2 id="filtros-titulo" className="font-serif text-[1.5rem]">
+            <h2 id="filtros-titulo" className="font-display font-semibold text-[1.5rem]">
               Filtros
             </h2>
             <button type="button" onClick={() => ref.current?.close()} className="-mr-2 grid size-11 place-items-center" aria-label="Cerrar filtros">
@@ -214,7 +214,7 @@ export function FilterDrawer(props: Omit<PanelProps, "idPrefix"> & { total: numb
             <button
               type="button"
               onClick={() => ref.current?.close()}
-              className="min-h-12 w-full bg-ink text-[0.9375rem] font-medium text-paper"
+              className="min-h-12 w-full rounded-full bg-brand text-[1rem] font-semibold text-surface hover:bg-brand-deep"
             >
               Ver {props.total} {props.total === 1 ? "producto" : "productos"}
             </button>
@@ -247,11 +247,11 @@ function Check({
         type="checkbox"
         checked={checked}
         onChange={onChange}
-        className="peer size-4 shrink-0 appearance-none border border-ink bg-paper checked:bg-ink checked:shadow-[inset_0_0_0_3px_var(--color-paper)]"
+        className="peer size-4 shrink-0 appearance-none border border-ink bg-surface checked:bg-ink checked:shadow-[inset_0_0_0_3px_var(--color-surface)]"
       />
       <label htmlFor={id} className="flex flex-1 cursor-pointer items-baseline justify-between gap-3 text-[0.9375rem]">
         {label}
-        {count !== undefined && <span className="font-mono text-[0.6875rem] text-stone tabular">{count}</span>}
+        {count !== undefined && <span className="tabular text-[0.6875rem] text-muted">{count}</span>}
       </label>
     </div>
   );
@@ -280,11 +280,11 @@ function Radio({
         type="radio"
         checked={checked}
         onChange={onChange}
-        className="size-4 shrink-0 appearance-none rounded-full border border-ink bg-paper checked:bg-ink checked:shadow-[inset_0_0_0_3px_var(--color-paper)]"
+        className="size-4 shrink-0 appearance-none rounded-full border border-ink bg-surface checked:bg-ink checked:shadow-[inset_0_0_0_3px_var(--color-surface)]"
       />
       <label htmlFor={id} className="flex flex-1 cursor-pointer items-baseline justify-between gap-3 text-[0.9375rem]">
         {label}
-        {count !== undefined && <span className="font-mono text-[0.6875rem] text-stone tabular">{count}</span>}
+        {count !== undefined && <span className="tabular text-[0.6875rem] text-muted">{count}</span>}
       </label>
     </div>
   );
@@ -305,7 +305,7 @@ function PriceInput({
 }) {
   return (
     <div>
-      <label htmlFor={id} className="block text-[0.75rem] text-stone">
+      <label htmlFor={id} className="block text-[0.75rem] text-muted">
         {label}
       </label>
       <input
@@ -314,7 +314,7 @@ function PriceInput({
         value={value}
         onChange={(e) => onChange(e.target.value.replace(/\D/g, ""))}
         placeholder={Number(placeholder).toLocaleString("es-AR")}
-        className="mt-1 min-h-10 w-full border-b border-ink bg-transparent font-mono text-[0.875rem] tabular placeholder:text-stone/70 focus:outline-none focus-visible:border-copper-text"
+        className="mt-1 min-h-10 w-full border-b border-ink bg-transparent tabular text-[0.875rem] placeholder:text-muted/70 focus:outline-none focus-visible:border-brand"
       />
     </div>
   );

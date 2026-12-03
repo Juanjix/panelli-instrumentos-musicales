@@ -1,37 +1,59 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ */
-/* TALLER · design tokens                                              */
-/* Contrast (WCAG 2.x): ink/paper 17.3:1 · stone/paper 5.4:1 ·          */
-/* stone/ivory 4.7:1 · copper-text/paper 5.5:1 · copper-text/ivory 4.8:1 */
+/* DAMERO · design tokens (RFC-006.2)                                  */
+/* Proposed values, not official brand colours. Contrast (WCAG 2.x):   */
+/* ink/surface 16.2 · muted/surface 6.3 · muted/tile 5.3 ·             */
+/* brand/surface 9.6 · surface on brand 9.6 · red-ink/surface 5.7 ·    */
+/* white on red 5.0 · focus/surface 6.0 · stock-ok/surface 5.8 ·       */
+/* stock-low/surface 6.2 (5.1 on tile) · error/surface 6.7 ·           */
+/* muted-inverse/ink 7.2. Red #D52B30 is 4.49 on surface: never body   */
+/* text, only marks, badges with white text and large display.         */
 /* ------------------------------------------------------------------ */
 @theme {
-  --color-paper: #fafaf7;
-  --color-ivory: #edeae1;
-  --color-ivory-deep: #e4e0d4;
-  --color-ink: #161614;
-  --color-stone: #6b675e;
-  --color-rule: #d8d4c8;
-  --color-copper: #bd6240;
-  --color-copper-text: #a14f2e;
-  --color-ok: #2f5d3a;
+  /* Surfaces */
+  --color-surface: #f5f3ee; /* commercial background (paper) */
+  --color-surface-raised: #fbfaf7; /* inputs, menus, dialogs */
+  --color-tile: #e6dfc5; /* heritage neutral: light floor tile */
+  --color-tile-deep: #dcd3b4;
+  --color-ink: #171717; /* text and dark surfaces */
+  --color-ink-raised: #232220;
+  --color-muted: #5e5852; /* secondary text on light surfaces */
+  --color-muted-inverse: #a9a39a; /* secondary text on ink */
+  --color-line: #d6cfbf; /* hairlines on light surfaces */
 
-  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
-  --font-sans: var(--font-plex-sans), "Helvetica Neue", Arial, sans-serif;
-  --font-mono: var(--font-plex-mono), ui-monospace, Menlo, monospace;
+  /* Brand */
+  --color-brand: #6b2a24; /* burgundy: primary identity and actions */
+  --color-brand-deep: #54201b; /* hover / pressed */
+  --color-red: #d52b30; /* Panelli red: marks, badges, active states */
+  --color-red-ink: #b8232a; /* red when it must carry text */
+  --color-turquoise: #79aeb2; /* selective accent: selection, details */
+  --color-focus: #2f6468; /* turquoise ink: focus rings */
 
-  --text-display: clamp(2.75rem, 1.6rem + 4.6vw, 6rem);
-  --text-display--line-height: 0.96;
-  --text-display--letter-spacing: -0.025em;
-  --text-h1: clamp(2.25rem, 1.6rem + 2.6vw, 4.25rem);
+  /* Status (never brand colours) */
+  --color-stock-ok: #2e6b3d;
+  --color-stock-low: #8a4a0c;
+  --color-stock-out: #5e5852;
+  --color-error: #a3241c;
+
+  --font-display: var(--font-inter-display), "Inter", "Helvetica Neue", Arial, sans-serif;
+  --font-sans: var(--font-hanken), "Helvetica Neue", Arial, sans-serif;
+
+  /* Type scale. Display tracking stays above the -0.04em floor. */
+  --text-display: clamp(2.75rem, 1.55rem + 4.9vw, 5.75rem);
+  --text-display--line-height: 0.95;
+  --text-display--letter-spacing: -0.035em;
+  --text-h1: clamp(2.125rem, 1.55rem + 2.4vw, 3.75rem);
   --text-h1--line-height: 1;
-  --text-h1--letter-spacing: -0.02em;
-  --text-h2: clamp(1.75rem, 1.35rem + 1.6vw, 2.75rem);
+  --text-h1--letter-spacing: -0.03em;
+  --text-h2: clamp(1.625rem, 1.25rem + 1.5vw, 2.5rem);
   --text-h2--line-height: 1.05;
-  --text-h2--letter-spacing: -0.015em;
-  --text-label: 0.6875rem;
-  --text-label--line-height: 1.4;
-  --text-label--letter-spacing: 0.08em;
+  --text-h2--letter-spacing: -0.025em;
+  --text-h3: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+  --text-h3--line-height: 1.15;
+  --text-h3--letter-spacing: -0.015em;
+  --text-label: 0.8125rem;
+  --text-label--line-height: 1.35;
 
   --breakpoint-xs: 26rem;
 
@@ -43,20 +65,24 @@
     -webkit-text-size-adjust: 100%;
     scroll-padding-top: 9rem;
   }
+  html {
+    scrollbar-color: var(--color-muted) var(--color-surface);
+    caret-color: var(--color-brand);
+  }
   body {
-    @apply bg-paper text-ink font-sans antialiased;
+    @apply bg-surface text-ink font-sans antialiased;
     font-feature-settings: "kern";
   }
   ::selection {
-    background: var(--color-copper);
-    color: var(--color-paper);
+    background: var(--color-turquoise);
+    color: var(--color-ink);
   }
   :focus-visible {
-    outline: 2px solid var(--color-copper-text);
+    outline: 2px solid var(--color-focus);
     outline-offset: 3px;
   }
   dialog::backdrop {
-    background: rgb(22 22 20 / 0.45);
+    background: rgb(23 23 23 / 0.5);
   }
 }
 
@@ -67,26 +93,32 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+  /* Small sentence-case meta text. No caps, no tracking, no mono. */
   .label {
-    font-family: var(--font-mono);
+    font-family: var(--font-sans);
+    font-weight: 500;
     font-size: var(--text-label);
     line-height: var(--text-label--line-height);
-    letter-spacing: var(--text-label--letter-spacing);
-    text-transform: uppercase;
   }
-  .container-taller {
+  /* The floor: burgundy and cream tiles. A signature used in a few places
+     only (hero floor, category board, footer edge), never as a background. */
+  .checker {
+    --tile: 0.75rem;
+    background: conic-gradient(var(--color-brand) 25%, var(--color-tile) 0 50%, var(--color-brand) 0 75%, var(--color-tile) 0) 0 0 / calc(var(--tile) * 2) calc(var(--tile) * 2);
+  }
+  .container-page {
     width: 100%;
     max-width: 90rem;
     margin-inline: auto;
     padding-inline: 1.25rem;
   }
   @media (min-width: 48rem) {
-    .container-taller {
+    .container-page {
       padding-inline: 2rem;
     }
   }
   @media (min-width: 80rem) {
-    .container-taller {
+    .container-page {
       padding-inline: 3rem;
     }
   }

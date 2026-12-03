@@ -23,7 +23,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps<"
   if (!category) notFound();
   const count = (await catalog.listCategories()).find((c) => c.slug === category.slug)?.productCount ?? 0;
   return (
-    <div className="container-taller">
+    <div className="container-page">
       <PageHeader
         crumbs={[
           { label: "Inicio", href: "/" },

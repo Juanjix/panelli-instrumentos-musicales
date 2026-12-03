@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Catálogo" };
 export default async function CatalogPage({ searchParams }: PageProps<"/productos">) {
   const total = (await getCatalog().listProducts()).length;
   return (
-    <div className="container-taller">
+    <div className="container-page">
       <PageHeader
         crumbs={[{ label: "Inicio", href: "/" }, { label: "Catálogo" }]}
         title="Catálogo"

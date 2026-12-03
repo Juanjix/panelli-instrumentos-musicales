@@ -13,11 +13,11 @@ export function SearchForm({ id, className = "" }: { id: string; className?: str
         autoComplete="off"
         enterKeyHint="search"
         placeholder="Buscá por marca, modelo o categoría"
-        className="h-11 w-full border border-ink bg-paper pr-12 pl-4 text-[0.9375rem] placeholder:text-stone focus:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-copper-text [&::-webkit-search-cancel-button]:hidden"
+        className="h-11 w-full rounded-full border border-line bg-surface-raised pr-12 pl-5 text-[0.9375rem] transition-colors placeholder:text-muted hover:border-muted focus:outline-none focus-visible:border-ink focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus [&::-webkit-search-cancel-button]:hidden"
       />
       <button
         type="submit"
-        className="absolute inset-y-0 right-0 grid w-11 place-items-center text-ink hover:text-copper-text"
+        className="absolute inset-y-0 right-1 grid w-11 place-items-center text-ink hover:text-brand"
         aria-label="Buscar"
       >
         <Search aria-hidden className="size-[18px]" strokeWidth={1.6} />
