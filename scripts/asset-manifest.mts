@@ -3,7 +3,10 @@
  * Run: node scripts/asset-manifest.mts
  */
 import { writeFileSync } from "node:fs";
-import { products } from "../src/data/mock/products.ts";
+import type { Product } from "../src/domain/types.ts";
+import { products as data } from "../src/data/mock/products.ts";
+
+const products: readonly Product[] = data;
 
 const rows: string[] = [];
 for (const p of products) {

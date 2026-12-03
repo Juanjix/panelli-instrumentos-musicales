@@ -34,11 +34,15 @@ interface Props {
   /** Rotation for editorial compositions (degrees). */
   rotate?: number;
   decorative?: boolean;
+  /** "tight" crops the viewBox to the instrument itself (guitars and basses). */
+  fit?: "frame" | "tight";
 }
 
-export function InstrumentArt({ art, view, palette, id, label, className, rotate, decorative }: Props) {
+const TIGHT: Partial<Record<ArtKind, Box>> = {};
+
+export function InstrumentArt({ art, view, palette, id, label, className, rotate, decorative, fit = "frame" }: Props) {
   const spec = ART[art];
-  const vb = spec.views[view] ?? spec.views.full;
+  const vb = (fit === "tight" && view === "full" && TIGHT[art]) || spec.views[view] || spec.views.full;
   const gid = `g-${id}`.replace(/[^a-zA-Z0-9-]/g, "");
   const fill = palette.secondary ? `url(#${gid})` : palette.primary;
   return (
@@ -548,6 +552,10 @@ const ART: Record<ArtKind, ArtSpec> = {
     ),
   },
 };
+
+for (const k of ["offset", "singlecut", "tele", "doublecut", "dreadnought", "roundshoulder", "classical"] as const)
+  TIGHT[k] = { x: 6, y: 0, w: 108, h: 354 };
+for (const k of ["bass-p", "bass-j", "bass-sr"] as const) TIGHT[k] = { x: 4, y: 0, w: 112, h: 396 };
 
 function keys(palette: FinishPalette, whiteCount: number, width: number, portable: boolean) {
   const x0 = 6;

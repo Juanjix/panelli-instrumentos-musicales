@@ -3,6 +3,7 @@ import { site } from "@/config/site";
 import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { newsreader, plexMono, plexSans } from "./fonts";
+import { MotionScript } from "@/components/motion/motion-script";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -17,7 +18,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="es-AR" className={`${newsreader.variable} ${plexSans.variable} ${plexMono.variable}`}>
+    <html
+      lang="es-AR"
+      className={`${newsreader.variable} ${plexSans.variable} ${plexMono.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <MotionScript />
+      </head>
       <body className="min-h-dvh">
         <a
           href="#contenido"

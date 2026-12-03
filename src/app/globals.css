@@ -107,3 +107,22 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* ------------------------------------------------------------------ */
+/* Motion: pre-animation states. Only active when <html data-motion>   */
+/* is set by MotionScript (motion allowed, JS running). Elements are   */
+/* visible by default without JS or with reduced motion.               */
+/* ------------------------------------------------------------------ */
+html[data-motion] [data-anim]:not([data-anim-done]) {
+  opacity: 0;
+}
+html[data-motion] [data-anim-mask]:not([data-anim-done]) {
+  clip-path: inset(0 0 100% 0);
+}
+/* Small screens: the hero copy (eyebrow, heading, lead) holds the LCP
+   element, so it paints immediately; its reveal is reserved for >= 48rem. */
+@media (width < 48rem) {
+  html[data-motion] [data-hero-copy][data-anim] {
+    opacity: 1;
+  }
+}

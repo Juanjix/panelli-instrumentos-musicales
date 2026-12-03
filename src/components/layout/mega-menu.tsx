@@ -62,7 +62,7 @@ export function MegaMenu({ categories }: { categories: NavCategory[] }) {
       onPointerLeave={(e) => e.pointerType === "mouse" && schedule(() => setOpen(null), 180)}
     >
       <nav aria-label="Categorías" className="container-taller">
-        <ul className="flex items-stretch gap-x-6 xl:gap-x-8">
+        <ul className="flex items-stretch gap-x-3.5 xl:gap-x-8">
           {categories.map((c) => {
             const isOpen = open === c.slug;
             const panelId = `${baseId}-${c.slug}`;
@@ -102,12 +102,13 @@ export function MegaMenu({ categories }: { categories: NavCategory[] }) {
               </li>
             );
           })}
-          <li className="ml-auto flex">
+          <li className="ml-auto flex pl-2">
             <Link
               href="/productos"
-              className="-mb-px flex min-h-11 items-center border-b-2 border-transparent py-3 text-[0.875rem] hover:border-rule"
+              className="-mb-px flex min-h-11 items-center border-b-2 border-transparent py-3 text-[0.875rem] whitespace-nowrap hover:border-rule"
             >
-              Todo el catálogo
+              <span className="xl:hidden">Catálogo</span>
+              <span className="hidden xl:inline">Todo el catálogo</span>
             </Link>
           </li>
         </ul>
