@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PANELLI · RFC-001 · Exploración de dirección de arte</title>
+<style>
+/* =========================================================
+   Documento de revisión (marco neutro, no es parte del diseño)
+   ========================================================= */
+:root{
+  --mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+  --sans: "Helvetica Neue", Helvetica, Arial, system-ui, sans-serif;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --cond: "Avenir Next Condensed", "Arial Narrow", "Roboto Condensed", "Helvetica Neue", sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);background:#E6E5E0;color:#1d1d1b;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+img,svg{display:block}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.doc{max-width:1360px;margin:0 auto;padding:40px 32px 120px}
+.doc-head{display:grid;grid-template-columns:1fr 1fr;gap:48px;padding-bottom:32px;border-bottom:1px solid #b9b7ae}
+.doc-head h1{font:600 15px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+.doc-head p{font-size:14px;line-height:1.55;color:#4a4842;max-width:60ch;margin-top:10px}
+.doc-toc{display:flex;flex-wrap:wrap;gap:0;align-self:end;justify-self:end}
+.doc-toc a{font:500 12px var(--mono);text-decoration:none;padding:10px 14px;border:1px solid #1d1d1b;margin-left:-1px;background:#F4F3EF}
+.doc-toc a:hover{background:#1d1d1b;color:#F4F3EF}
+.doc-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin:28px 0 8px}
+.doc-notes div{font-size:13px;line-height:1.55;color:#4a4842;border-top:2px solid #1d1d1b;padding-top:10px}
+.doc-notes b{display:block;font:600 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:#1d1d1b;margin-bottom:4px}
+.dir{margin-top:96px}
+.dir-title{display:flex;align-items:baseline;gap:20px;border-bottom:1px solid #1d1d1b;padding-bottom:12px}
+.dir-title .k{font:600 12px var(--mono);letter-spacing:.06em}
+.dir-title h2{font:600 34px/1 var(--sans);letter-spacing:-.02em}
+.dir-title .rec{margin-left:auto;font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;background:#1d1d1b;color:#F4F3EF;padding:6px 10px}
+.sheet{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:32px;padding:28px 0 8px}
+.sheet h3{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin-bottom:10px;color:#1d1d1b}
+.sheet p,.sheet li{font-size:13.5px;line-height:1.55;color:#3a3833}
+.sheet ul{list-style:none}
+.sheet li{padding:5px 0;border-bottom:1px solid #cfcdc5}
+.sheet li b{font-weight:600;color:#1d1d1b}
+.sw{display:grid;grid-template-columns:repeat(5,1fr);gap:0;margin-bottom:12px}
+.sw div{height:68px;padding:6px;font:500 10px/1.3 var(--mono);display:flex;flex-direction:column;justify-content:flex-end}
+.spec{margin-bottom:12px;padding:14px;background:#F4F3EF;border:1px solid #cfcdc5}
+.frame-label{display:flex;justify-content:space-between;align-items:baseline;margin:36px 0 10px;font:500 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;color:#4a4842}
+.frame{border:1px solid #9d9b93;background:#fff;overflow-x:auto;box-shadow:0 1px 0 rgba(0,0,0,.04)}
+.frame>.chrome{height:26px;background:#d9d8d2;display:flex;align-items:center;gap:6px;padding:0 10px;border-bottom:1px solid #b9b7ae;font:500 10px var(--mono);color:#5d5b55;min-width:1180px}
+.frame>.chrome i{width:8px;height:8px;border-radius:50%;background:#b0aea6;display:block}
+.frame>.chrome span{margin-left:12px}
+.canvas{min-width:1180px}
+.pair{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:start}
+.phone{width:375px;border:1px solid #9d9b93;background:#fff;overflow:hidden;height:760px;overflow-y:auto}
+.phone .canvas{min-width:0}
+.pair-notes{font-size:13.5px;line-height:1.6;color:#3a3833;max-width:56ch}
+.pair-notes h4{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;margin:0 0 8px;color:#1d1d1b}
+.pair-notes p{margin-bottom:14px}
+.compare{width:100%;border-collapse:collapse;margin-top:24px;font-size:13.5px;background:#F4F3EF}
+.compare th,.compare td{border:1px solid #b9b7ae;padding:12px 14px;text-align:left;vertical-align:top;line-height:1.5}
+.compare th{font:600 11px var(--mono);letter-spacing:.05em;text-transform:uppercase;background:#dedcd5}
+.compare td:first-child{font-weight:600;width:18%}
+.verdict{display:grid;grid-template-columns:1fr 1fr;gap:48px;margin-top:40px}
+.verdict h3{font:600 26px/1.2 var(--sans);letter-spacing:-.01em;margin-bottom:12px}
+.verdict p,.verdict li{font-size:15px;line-height:1.6;color:#3a3833;margin-bottom:10px}
+.verdict ul{padding-left:18px}
+
+/* Placeholder de imagen compartido */
+.ph{position:relative;aspect-ratio:4/5;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.ph svg{width:100%;height:100%}
+.ph-tag{position:absolute;left:8px;bottom:8px;font:500 9px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:4px 5px}
+.ph-land{aspect-ratio:16/10}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+
+/* =========================================================
+   DIRECCIÓN A — TALLER
+   ========================================================= */
+.A{--paper:#FAFAF7;--ivory:#EDEAE1;--ink:#161614;--stone:#6B675E;--copper:#BD6240;--copper-t:#A14F2E;--rule:#D8D4C8;
+   background:var(--paper);color:var(--ink);font-family:var(--sans)}
+.A .demo{background:var(--ink);color:var(--ivory);font:500 11px var(--mono);letter-spacing:.04em;padding:7px 48px;display:flex;justify-content:space-between}
+.A .hd{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:center;padding:22px 48px;border-bottom:1px solid var(--ink)}
+.A .wm{grid-column:span 3;display:flex;align-items:baseline;gap:10px}
+.A .wm b{font:400 30px/1 var(--serif);letter-spacing:.14em}
+.A .wm small{font:500 10px var(--mono);color:var(--stone);letter-spacing:.06em;text-transform:uppercase}
+.A .nav{grid-column:span 7;display:flex;gap:22px;font-size:13.5px}
+.A .nav a{text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
+.A .nav a:hover,.A .nav a.on{border-color:var(--copper)}
+.A .tools{grid-column:span 2;display:flex;justify-content:flex-end;gap:18px;font-size:13.5px;align-items:center}
+.A .tools svg{width:18px;height:18px}
+.A .tools span{display:flex;gap:6px;align-items:center}
+.A .hero{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;padding:72px 48px 88px}
+.A .hero-t{grid-column:1/span 7;padding-top:24px}
+.A .over{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--stone)}
+.A h1{font:400 86px/.96 var(--serif);letter-spacing:-.025em;margin:26px 0 28px}
+.A h1 em{font-style:italic;color:var(--copper-t)}
+.A .lead{font-size:18px;line-height:1.5;color:var(--stone);max-width:34ch}
+.A .ctas{display:flex;gap:28px;align-items:center;margin-top:40px}
+.A .btn{background:var(--ink);color:var(--paper);padding:15px 22px;font-size:14px;font-weight:500;text-decoration:none;display:inline-flex;gap:10px;align-items:center}
+.A .btn svg{width:16px;height:16px}
+.A .lnk{font-size:14px;text-decoration:none;border-bottom:1px solid var(--copper);padding-bottom:2px}
+.A .hero-f{grid-column:9/span 4;margin-top:56px}
+.A .hero-f .ph{background:var(--ivory)}
+.A figcaption{display:flex;justify-content:space-between;font:500 11px/1.5 var(--mono);color:var(--stone);padding-top:10px;border-top:1px solid var(--ink);margin-top:12px}
+.A .sec{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;padding:56px 48px;border-top:1px solid var(--rule)}
+.A .sec-k{grid-column:1/span 2;font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--stone);padding-top:10px}
+.A .sec-b{grid-column:3/span 10}
+.A .index{display:grid;grid-template-columns:1fr 1fr;column-gap:48px}
+.A .index a{display:grid;grid-template-columns:44px 1fr auto;align-items:baseline;padding:18px 0;border-bottom:1px solid var(--rule);text-decoration:none}
+.A .index a:first-child,.A .index a:nth-child(2){border-top:1px solid var(--ink)}
+.A .index span{font:500 11px var(--mono);color:var(--stone)}
+.A .index b{font:400 30px/1.1 var(--serif);letter-spacing:-.01em}
+.A .index a:hover b{color:var(--copper-t);font-style:italic}
+.A .sec-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:28px}
+.A .sec-h h2{font:400 44px/1 var(--serif);letter-spacing:-.02em}
+.A .arrivals{display:grid;grid-template-columns:1.6fr 1fr 1fr;gap:24px;align-items:start}
+.A .arrivals>article:first-child .ph{aspect-ratio:4/5}
+.A .arrivals>article:nth-child(2){margin-top:72px}
+.A .arrivals>article:nth-child(3){margin-top:24px}
+.A .card a{text-decoration:none;display:block}
+.A .card .ph{background:var(--ivory);transition:background .3s}
+.A .card a:hover .ph{background:#E5E1D5}
+.A .card .meta{padding-top:12px;border-top:1px solid var(--ink);margin-top:12px}
+.A .brand{font:500 10.5px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--stone)}
+.A .model{font:400 22px/1.2 var(--serif);margin:6px 0 14px;letter-spacing:-.005em}
+.A .row{display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+.A .price{font:500 15px var(--mono);font-variant-numeric:tabular-nums}
+.A .stock{font-size:12px;color:var(--stone);display:flex;align-items:center;gap:6px}
+.A .stock i{width:7px;height:7px;background:var(--ink);display:block}
+.A .stock.low i{background:var(--copper)}
+.A .stock.low{color:var(--copper-t)}
+.A .stock.out i{background:transparent;border:1px solid var(--stone)}
+.A .ph-tag{background:var(--paper);color:var(--stone);border:1px solid var(--rule)}
+.A .ph svg{color:var(--ink)}
+.A .store{background:var(--ivory);display:grid;grid-template-columns:repeat(12,1fr);gap:24px;padding:64px 48px}
+.A .store h2{grid-column:1/span 5;font:400 56px/1 var(--serif);letter-spacing:-.02em}
+.A .store dl{grid-column:7/span 6;display:grid;grid-template-columns:140px 1fr;row-gap:0}
+.A .store dt,.A .store dd{padding:12px 0;border-bottom:1px solid #CFCABB;font-size:14.5px}
+.A .store dt{font:500 11px/1.9 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--stone)}
+.A .tbd{color:var(--stone);font-style:italic}
+.A .ft{display:flex;justify-content:space-between;padding:26px 48px;font:500 11px var(--mono);color:var(--stone);border-top:1px solid var(--ink)}
+/* Categoría A */
+.A .crumb{font:500 11px var(--mono);color:var(--stone);padding:28px 48px 0;letter-spacing:.04em}
+.A .cat-h{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;padding:18px 48px 32px;align-items:end}
+.A .cat-h h1{grid-column:1/span 7;font-size:72px;margin:0}
+.A .cat-h h1 sup{font:500 13px var(--mono);color:var(--stone);vertical-align:top;margin-left:10px;letter-spacing:0}
+.A .cat-h p{grid-column:9/span 4;font-size:15px;line-height:1.55;color:var(--stone)}
+.A .subtabs{display:flex;gap:28px;padding:0 48px;border-bottom:1px solid var(--ink);font-size:14px}
+.A .subtabs a{text-decoration:none;padding:14px 0;margin-bottom:-1px;border-bottom:2px solid transparent}
+.A .subtabs a.on{border-color:var(--copper);font-weight:500}
+.A .subtabs .sort{margin-left:auto;display:flex;gap:18px;color:var(--stone)}
+.A .subtabs .sort b{color:var(--ink);font-weight:500}
+.A .cat-b{display:grid;grid-template-columns:220px 1fr;gap:56px;padding:36px 48px 64px}
+.A .filters h4{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--stone);margin:0 0 12px}
+.A .filters fieldset{border:0;border-top:1px solid var(--ink);padding:14px 0 26px}
+.A .chk{display:flex;align-items:center;gap:10px;font-size:14px;padding:5px 0}
+.A .chk i{width:13px;height:13px;border:1px solid var(--ink);display:block;flex:none}
+.A .chk.on i{background:var(--ink);box-shadow:inset 0 0 0 2px var(--paper)}
+.A .chk small{margin-left:auto;font:500 11px var(--mono);color:var(--stone)}
+.A .range{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.A .range span{border-bottom:1px solid var(--ink);padding:6px 0;font:500 13px var(--mono)}
+.A .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:48px 28px}
+.A .grid3 .feat{grid-column:span 2;grid-row:span 2}
+.A .grid3 .feat .model{font-size:32px}
+/* móvil A */
+.A.m .demo{padding:7px 16px;font-size:10px}
+.A.m .hd{display:flex;padding:14px 16px;justify-content:space-between}
+.A.m .wm b{font-size:22px}
+.A.m .tools{gap:16px}
+.A.m .hero{display:block;padding:32px 16px 40px}
+.A.m h1{font-size:44px;margin:16px 0}
+.A.m .lead{font-size:16px}
+.A.m .ctas{flex-direction:column;align-items:flex-start;gap:18px;margin-top:24px}
+.A.m .hero-f{margin-top:32px}
+.A.m .sec{display:block;padding:32px 16px}
+.A.m .sec-k{margin-bottom:14px}
+.A.m .index{grid-template-columns:1fr}
+.A.m .index a:nth-child(2){border-top:0}
+.A.m .index b{font-size:24px}
+.A.m .index a{padding:13px 0}
+.A.m .m2{display:grid;grid-template-columns:1fr 1fr;gap:28px 14px}
+.A.m .model{font-size:17px}
+.A.m .price{font-size:13px}
+.A.m .row{flex-direction:column;align-items:flex-start;gap:6px}
+
+/* =========================================================
+   DIRECCIÓN B — BACKLINE
+   ========================================================= */
+.B{--bg:#121210;--panel:#1C1B18;--line:#33312C;--ivory:#EDEAE1;--dim:#8E8A80;--amber:#E08A5F;--tape:#E6DFCB;
+   background:var(--bg);color:var(--ivory);font-family:var(--sans)}
+.B .demo{background:var(--amber);color:#121210;font:600 11px var(--mono);letter-spacing:.06em;padding:7px 40px;display:flex;justify-content:space-between;text-transform:uppercase}
+.B .hd{display:flex;align-items:center;gap:40px;padding:18px 40px;border-bottom:1px solid var(--line)}
+.B .wm{font:800 30px/1 var(--cond);letter-spacing:.02em;text-transform:uppercase;font-stretch:condensed}
+.B .nav{display:flex;gap:24px;font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase}
+.B .nav a{text-decoration:none;color:var(--dim)}
+.B .nav a span{color:var(--amber);margin-right:5px}
+.B .nav a:hover,.B .nav a.on{color:var(--ivory)}
+.B .tools{margin-left:auto;display:flex;gap:22px;font:500 11.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;align-items:center}
+.B .tools svg{width:17px;height:17px}
+.B .tools span{display:flex;gap:7px;align-items:center}
+.B .hero{position:relative;padding:40px 40px 0;min-height:640px;overflow:hidden}
+.B .hero h1{position:relative;z-index:2;font:800 196px/.82 var(--cond);letter-spacing:-.02em;text-transform:uppercase;font-stretch:condensed}
+.B .hero h1 span{display:block}
+.B .hero h1 .o{color:transparent;-webkit-text-stroke:1.5px var(--ivory)}
+.B .hero-img{position:absolute;right:40px;top:40px;width:460px;z-index:1}
+.B .hero-img .ph{aspect-ratio:4/5;background:radial-gradient(60% 50% at 50% 45%,#2A2824 0%,var(--bg) 100%)}
+.B .tape{position:absolute;background:var(--tape);color:#1a1916;font:700 15px var(--mono);letter-spacing:.04em;text-transform:uppercase;padding:8px 14px;transform:rotate(-2.5deg);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+.B .hero-img .tape{left:-30px;bottom:72px;z-index:3}
+.B .hero-img .ph-tag{top:10px;bottom:auto;left:auto;right:10px}
+.B .facts{background:var(--bg)}
+.B .facts{position:relative;z-index:2;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);margin:56px -40px 0}
+.B .facts div{padding:18px 40px;border-right:1px solid var(--line);font:500 11px/1.6 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}
+.B .facts b{display:block;font:800 34px/1 var(--cond);color:var(--ivory);letter-spacing:0;margin-bottom:6px}
+.B .sec{padding:56px 40px;border-top:1px solid var(--line)}
+.B .sec-h{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px}
+.B .sec-h h2{font:800 64px/.9 var(--cond);text-transform:uppercase;letter-spacing:-.01em}
+.B .sec-h small{font:500 11px var(--mono);letter-spacing:.06em;color:var(--dim);text-transform:uppercase}
+.B .setlist a{display:grid;grid-template-columns:80px 1fr 160px 40px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);text-decoration:none}
+.B .setlist a:first-child{border-top:1px solid var(--line)}
+.B .setlist span{font:500 12px var(--mono);color:var(--amber)}
+.B .setlist b{font:800 54px/1 var(--cond);text-transform:uppercase;letter-spacing:-.01em}
+.B .setlist small{font:500 11px var(--mono);color:var(--dim);letter-spacing:.06em;text-transform:uppercase}
+.B .setlist svg{width:26px;height:26px;color:var(--dim)}
+.B .setlist a:hover b{color:var(--amber)}
+.B .setlist a:hover svg{color:var(--amber);transform:translateX(4px)}
+.B .rail{display:grid;grid-template-columns:repeat(4,1fr);gap:2px;background:var(--line);border:1px solid var(--line)}
+.B .card{background:var(--bg)}
+.B .card a{text-decoration:none;display:block}
+.B .card .ph{background:radial-gradient(70% 55% at 50% 50%,#24221F 0%,var(--bg) 100%)}
+.B .card .ph svg{color:var(--ivory)}
+.B .card .meta{padding:16px 18px 20px;border-top:1px solid var(--line)}
+.B .ref{font:500 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);display:flex;justify-content:space-between}
+.B .model{font:800 30px/.95 var(--cond);text-transform:uppercase;margin:10px 0 16px;letter-spacing:-.005em}
+.B .row{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:6px 12px}
+.B .price{white-space:nowrap}
+.B .price{font:700 26px/1 var(--cond);font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.B .stock{font:600 10.5px var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ivory)}
+.B .stock.low{color:var(--amber)}
+.B .stock.out{color:var(--dim);text-decoration:line-through}
+.B .ph-tag{background:var(--tape);color:#1a1916}
+.B .store{display:grid;grid-template-columns:1fr 1fr;gap:40px;padding:64px 40px;border-top:1px solid var(--line);position:relative}
+.B .store h2{font:800 120px/.85 var(--cond);text-transform:uppercase}
+.B .store ul{list-style:none;display:flex;flex-direction:column;gap:14px;padding-top:12px}
+.B .store li{display:flex;gap:16px;align-items:center;font:500 13px var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--dim)}
+.B .store li .tape{position:static;transform:rotate(-1deg);font-size:12px;padding:6px 10px}
+.B .ft{display:flex;justify-content:space-between;padding:22px 40px;font:500 11px var(--mono);color:var(--dim);border-top:1px solid var(--line);text-transform:uppercase;letter-spacing:.06em}
+/* Categoría B */
+.B .cat-h{display:flex;align-items:flex-end;justify-content:space-between;padding:40px 40px 24px}
+.B .cat-h h1{font:800 150px/.8 var(--cond);text-transform:uppercase;letter-spacing:-.02em}
+.B .cat-h .cnt{font:500 12px/1.6 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--dim);text-align:right}
+.B .cat-h .cnt b{display:block;font:800 64px/1 var(--cond);color:var(--amber)}
+.B .bar{display:flex;gap:0;padding:0 40px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.B .bar button{font:600 11px var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:16px 18px;border-right:1px solid var(--line);color:var(--dim);display:flex;gap:8px;align-items:center}
+.B .bar button:first-child{border-left:1px solid var(--line)}
+.B .bar button.on{background:var(--ivory);color:var(--bg)}
+.B .bar .sp{margin-left:auto;border-left:1px solid var(--line)}
+.B .bar svg{width:13px;height:13px}
+.B .rows{padding:0 40px 56px}
+.B .lrow{display:grid;grid-template-columns:60px 128px 1fr 220px 170px 150px;gap:24px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+.B .lrow .n{font:500 12px var(--mono);color:var(--amber)}
+.B .lrow .ph{aspect-ratio:1;background:var(--panel)}
+.B .lrow .ph svg{color:var(--ivory)}
+.B .lrow .ph-tag{font-size:7px;left:4px;bottom:4px}
+.B .lrow .model{font-size:42px;margin:6px 0 0}
+.B .lrow .price{font-size:34px}
+.B .add{font:700 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;border:1px solid var(--ivory);padding:13px 16px;text-align:center}
+.B .add:hover{background:var(--amber);border-color:var(--amber);color:var(--bg)}
+.B .add.dis{border-color:var(--line);color:var(--dim)}
+/* móvil B */
+.B.m .demo{padding:7px 14px;font-size:9.5px}
+.B.m .hd{padding:14px;gap:0}
+.B.m .wm{font-size:24px}
+.B.m .tools{gap:16px}
+.B.m .hero{padding:20px 14px 0;min-height:0}
+.B.m .hero h1{font-size:92px}
+.B.m .hero-img{position:relative;right:auto;top:auto;width:auto;margin-top:-40px}
+.B.m .hero-img .tape{left:8px;bottom:40px}
+.B.m .facts{grid-template-columns:1fr 1fr;margin:24px -14px 0}
+.B.m .facts div{padding:14px;border-bottom:1px solid var(--line)}
+.B.m .facts b{font-size:26px}
+.B.m .sec{padding:32px 14px}
+.B.m .sec-h h2{font-size:44px}
+.B.m .setlist a{grid-template-columns:44px 1fr 28px}
+.B.m .setlist small{display:none}
+.B.m .setlist b{font-size:36px}
+.B.m .m2{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--line)}
+.B.m .card .meta{padding:12px}
+.B.m .model{font-size:22px}
+.B.m .price{font-size:20px}
+.B.m .row{flex-direction:column;align-items:flex-start;gap:8px}
+
+/* =========================================================
+   DIRECCIÓN C — MOSTRADOR
+   ========================================================= */
+.C{--bg:#FFFFFF;--surf:#F3F2EE;--ink:#161614;--gray:#5F5B53;--line:#DEDCD5;--acc:#A3461F;--ok:#2F5D3A;
+   background:var(--bg);color:var(--ink);font-family:var(--sans);font-variant-numeric:tabular-nums}
+.C .util{display:flex;justify-content:space-between;padding:7px 32px;background:var(--surf);font-size:12px;color:var(--gray);border-bottom:1px solid var(--line)}
+.C .util b{color:var(--acc);font-weight:600}
+.C .hd{display:grid;grid-template-columns:220px 1fr 220px;gap:32px;align-items:center;padding:16px 32px}
+.C .wm{font:700 26px/1 var(--sans);letter-spacing:-.03em}
+.C .wm::after{content:"";display:inline-block;width:8px;height:8px;background:var(--acc);margin-left:4px}
+.C .search{display:flex;align-items:center;gap:12px;border:2px solid var(--ink);padding:0 16px;height:50px;font-size:15px;color:var(--gray)}
+.C .search svg{width:19px;height:19px;color:var(--ink)}
+.C .search kbd{margin-left:auto;font:500 11px var(--mono);border:1px solid var(--line);padding:3px 6px;color:var(--gray)}
+.C .tools{display:flex;justify-content:flex-end;gap:22px;font-size:14px;align-items:center}
+.C .tools svg{width:20px;height:20px}
+.C .tools span{display:flex;gap:7px;align-items:center}
+.C .tools em{font-style:normal;background:var(--ink);color:#fff;font-size:11px;font-weight:600;min-width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center}
+.C .nav{display:flex;gap:0;padding:0 32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.C .nav a{text-decoration:none;font-size:14px;font-weight:500;padding:13px 16px 12px;border-bottom:3px solid transparent}
+.C .nav a:first-child{padding-left:0}
+.C .nav a:hover,.C .nav a.on{border-color:var(--acc)}
+.C .nav .store-l{margin-left:auto;color:var(--gray)}
+.C .lead{display:grid;grid-template-columns:5fr 7fr;gap:32px;padding:40px 32px}
+.C .lead h1{font:700 56px/1 var(--sans);letter-spacing:-.035em}
+.C .lead p{font-size:16px;line-height:1.5;color:var(--gray);margin-top:18px;max-width:38ch}
+.C .tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--line);border:1px solid var(--line)}
+.C .tile{background:var(--bg);padding:16px;display:flex;flex-direction:column;justify-content:space-between;min-height:132px;text-decoration:none}
+.C .tile:hover{background:var(--surf)}
+.C .tile svg{width:44px;height:52px;color:var(--ink);align-self:flex-end}
+.C .tile b{font-size:15px;font-weight:600;line-height:1.2}
+.C .tile small{font-size:12px;color:var(--gray)}
+.C .sec{padding:36px 32px;border-top:1px solid var(--line)}
+.C .sec-h{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:18px}
+.C .sec-h h2{font:700 24px/1.1 var(--sans);letter-spacing:-.02em}
+.C .sec-h a{font-size:14px;color:var(--acc);font-weight:500}
+.C .grid5{display:grid;grid-template-columns:repeat(5,1fr);gap:20px}
+.C .card{display:flex;flex-direction:column}
+.C .card .ph{background:var(--surf)}
+.C .card .ph svg{color:var(--ink)}
+.C .brand{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;margin-top:12px}
+.C .model{font-size:15px;line-height:1.3;margin:3px 0 4px;font-weight:400}
+.C .cat{font-size:12px;color:var(--gray)}
+.C .price{font-size:20px;font-weight:700;margin-top:10px;letter-spacing:-.01em}
+.C .stock{font-size:12.5px;display:flex;gap:6px;align-items:center;margin-top:4px;color:var(--ok);font-weight:500}
+.C .stock i{width:8px;height:8px;background:currentColor;display:block}
+.C .stock.low{color:var(--acc)}
+.C .stock.out{color:var(--gray)}
+.C .stock.out i{background:transparent;border:1px solid currentColor}
+.C .act{display:flex;gap:8px;margin-top:12px;align-items:center}
+.C .add{flex:1;background:var(--ink);color:#fff;font-size:13px;font-weight:600;padding:10px 0;text-align:center}
+.C .add:hover{background:var(--acc)}
+.C .add.dis{background:var(--surf);color:var(--gray)}
+.C .cmp{font-size:12px;color:var(--gray);display:flex;gap:6px;align-items:center}
+.C .cmp i{width:13px;height:13px;border:1px solid var(--gray);display:block}
+.C .ph-tag{background:#fff;color:var(--gray);border:1px solid var(--line)}
+.C .brands{display:flex;justify-content:space-between;padding:22px 32px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);font-size:18px;font-weight:600;letter-spacing:-.01em;color:var(--gray)}
+.C .info{display:grid;grid-template-columns:repeat(4,1fr);gap:32px;padding:32px}
+.C .info h3{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px}
+.C .info p{font-size:14px;color:var(--gray);line-height:1.5}
+.C .ft{display:flex;justify-content:space-between;padding:18px 32px;background:var(--ink);color:#C9C6BD;font-size:12px}
+/* Categoría C */
+.C .crumb{font-size:12.5px;color:var(--gray);padding:18px 32px 0}
+.C .cat-h{display:flex;justify-content:space-between;align-items:flex-end;padding:8px 32px 18px}
+.C .cat-h h1{font:700 40px/1 var(--sans);letter-spacing:-.03em}
+.C .cat-h h1 small{font-size:15px;font-weight:400;color:var(--gray);letter-spacing:0;margin-left:10px}
+.C .tb{display:flex;gap:12px;align-items:center;font-size:13.5px}
+.C .sel{border:1px solid var(--ink);padding:9px 12px;display:flex;gap:28px;align-items:center}
+.C .sel svg{width:14px;height:14px}
+.C .view{display:flex}
+.C .view span{border:1px solid var(--line);padding:9px 11px;font-size:12px}
+.C .view span.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.C .cat-b{display:grid;grid-template-columns:240px 1fr;gap:32px;padding:0 32px 48px}
+.C .facet{border-top:1px solid var(--ink);padding:12px 0 18px}
+.C .facet h4{font-size:13px;font-weight:600;display:flex;justify-content:space-between;margin-bottom:8px}
+.C .chk{display:flex;align-items:center;gap:9px;font-size:13.5px;padding:5px 0}
+.C .chk i{width:15px;height:15px;border:1px solid var(--ink);display:block;flex:none}
+.C .chk.on i{background:var(--ink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2'/%3E%3C/svg%3E") center/12px no-repeat}
+.C .chk small{margin-left:auto;font-size:12px;color:var(--gray)}
+.C .rng{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.C .rng span{border:1px solid var(--line);padding:8px;font-size:13px}
+.C .rng span small{display:block;font-size:10.5px;color:var(--gray)}
+.C .active{display:flex;gap:8px;margin-bottom:18px;flex-wrap:wrap;align-items:center}
+.C .active span{border:1px solid var(--ink);padding:6px 10px;font-size:12.5px;display:flex;gap:8px;align-items:center}
+.C .active a{font-size:12.5px;color:var(--acc)}
+.C .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:28px 20px}
+/* móvil C */
+.C.m .util{padding:6px 14px;font-size:10.5px}
+.C.m .hd{display:flex;justify-content:space-between;padding:12px 14px}
+.C.m .wm{font-size:22px}
+.C.m .msearch{padding:0 14px 12px}
+.C.m .search{height:46px;font-size:14px}
+.C.m .chips{display:flex;gap:0;overflow-x:auto;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:0 14px}
+.C.m .chips a{flex:none;font-size:13.5px;font-weight:500;padding:12px 12px;text-decoration:none;white-space:nowrap}
+.C.m .chips a:first-child{padding-left:0}
+.C.m .chips a.on{box-shadow:inset 0 -3px 0 var(--acc)}
+.C.m .cat-h{padding:16px 14px 12px}
+.C.m .cat-h h1{font-size:30px}
+.C.m .m2{display:grid;grid-template-columns:1fr 1fr;gap:24px 12px;padding:0 14px 90px}
+.C.m .price{font-size:17px}
+.C.m .model{font-size:14px}
+.C.m .sticky{position:sticky;bottom:0;display:grid;grid-template-columns:1fr 1fr;background:#fff;border-top:1px solid var(--ink)}
+.C.m .sticky span{padding:15px;text-align:center;font-size:14px;font-weight:600}
+.C.m .sticky span+span{background:var(--ink);color:#fff}
+
+@media (max-width:900px){
+  .doc{padding:24px 14px 80px}
+  .doc-head,.sheet,.doc-notes,.verdict,.pair{grid-template-columns:1fr}
+  .doc-toc{justify-self:start}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<!-- =======================================================
+     Símbolos: dibujos técnicos TEMPORALES (no son fotos de producto)
+     ======================================================= -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-electric" viewBox="0 0 100 300" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round">
+      <path d="M45 46 L44 10 C44 4 50 2 56 6 L60 12 C61 16 57 18 57 22 L56 46 Z"/>
+      <rect x="46" y="46" width="8" height="134"/>
+      <path d="M46 62h8M46 76h8M46 89h8M46 101h8M46 112h8M46 122h8M46 131h8M46 140h8M46 148h8M46 155h8" stroke-width=".6"/>
+      <path d="M50 180 C38 180 30 170 30 160 C30 150 22 148 18 160 C12 178 16 198 22 210 C26 220 18 232 20 250 C24 280 44 290 52 290 C64 290 82 282 84 256 C86 236 76 226 80 212 C86 196 88 176 80 162 C76 154 70 156 70 166 C70 174 62 180 50 180 Z"/>
+      <path d="M36 196 C30 214 34 236 46 250 L66 250 C72 240 74 226 70 214 L62 186" stroke-width=".7"/>
+      <rect x="43" y="198" width="14" height="5"/><rect x="43" y="217" width="14" height="5"/><rect x="43" y="236" width="14" height="5"/>
+      <rect x="41" y="256" width="18" height="7"/>
+      <circle cx="68" cy="246" r="3.2"/><circle cx="72" cy="258" r="3.2"/><circle cx="70" cy="270" r="3.2"/>
+      <path d="M48.5 20 V258 M51.5 20 V258" stroke-width=".35"/>
+    </symbol>
+    <symbol id="i-single" viewBox="0 0 100 300" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round">
+      <path d="M44 46 L43 8 C43 3 57 3 57 8 L56 46 Z"/>
+      <rect x="46" y="46" width="8" height="128"/>
+      <path d="M46 62h8M46 76h8M46 89h8M46 101h8M46 112h8M46 122h8M46 131h8M46 140h8M46 148h8" stroke-width=".6"/>
+      <path d="M46 174 C40 166 30 166 26 176 C20 190 26 200 24 212 C20 226 14 236 16 254 C20 280 40 290 50 290 C60 290 80 280 84 254 C86 236 80 226 76 212 C74 200 80 190 76 176 C72 166 60 166 54 174 Z"/>
+      <rect x="42" y="202" width="16" height="9" rx="4"/><rect x="42" y="236" width="16" height="9" rx="4"/>
+      <rect x="40" y="258" width="20" height="8"/>
+      <circle cx="66" cy="262" r="3.2"/><circle cx="72" cy="252" r="3.2"/><circle cx="30" cy="196" r="2.6"/>
+      <path d="M48.5 16 V260 M51.5 16 V260" stroke-width=".35"/>
+    </symbol>
+    <symbol id="i-acoustic" viewBox="0 0 100 300" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round">
+      <path d="M43 10 L57 10 L58 46 L42 46 Z"/>
+      <circle cx="39" cy="18" r="2"/><circle cx="39" cy="28" r="2"/><circle cx="39" cy="38" r="2"/><circle cx="61" cy="18" r="2"/><circle cx="61" cy="28" r="2"/><circle cx="61" cy="38" r="2"/>
+      <rect x="46" y="46" width="8" height="104"/>
+      <path d="M46 62h8M46 76h8M46 89h8M46 101h8M46 112h8M46 122h8M46 131h8M46 140h8" stroke-width=".6"/>
+      <path d="M50 148 C34 148 26 160 27 174 C28 186 34 192 30 204 C20 222 17 250 28 270 C36 284 64 284 72 270 C83 250 80 222 70 204 C66 192 72 186 73 174 C74 160 66 148 50 148 Z"/>
+      <circle cx="50" cy="196" r="10"/><circle cx="50" cy="196" r="13" stroke-width=".5"/>
+      <rect x="40" y="240" width="20" height="5"/>
+      <path d="M48.5 12 V242 M51.5 12 V242" stroke-width=".35"/>
+    </symbol>
+    <symbol id="i-bass" viewBox="0 0 100 320" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round">
+      <path d="M45 34 L44 4 C46 0 56 0 58 6 L60 12 C61 16 57 18 57 22 L56 34 Z"/>
+      <rect x="46" y="34" width="8" height="166"/>
+      <path d="M46 52h8M46 68h8M46 83h8M46 97h8M46 110h8M46 122h8M46 133h8M46 143h8M46 152h8M46 160h8M46 168h8" stroke-width=".6"/>
+      <path d="M50 200 C38 200 32 188 32 176 C32 164 20 162 18 178 C14 198 22 214 22 226 C22 240 12 252 16 272 C22 300 42 310 52 310 C66 310 84 298 84 274 C84 254 76 242 80 226 C84 210 88 188 80 176 C76 168 70 170 70 180 C70 192 62 200 50 200 Z"/>
+      <rect x="42" y="226" width="7" height="12"/><rect x="51" y="232" width="7" height="12"/>
+      <rect x="40" y="280" width="20" height="8"/>
+      <circle cx="70" cy="266" r="3.2"/><circle cx="72" cy="278" r="3.2"/>
+      <path d="M48.5 10 V282 M51.5 10 V282" stroke-width=".45"/>
+    </symbol>
+    <symbol id="i-amp" viewBox="0 0 200 170" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round">
+      <path d="M78 30 V20 H122 V30"/>
+      <rect x="10" y="30" width="180" height="126"/>
+      <path d="M10 56 H190"/>
+      <circle cx="34" cy="43" r="4.5"/><circle cx="54" cy="43" r="4.5"/><circle cx="74" cy="43" r="4.5"/><circle cx="94" cy="43" r="4.5"/><circle cx="114" cy="43" r="4.5"/><circle cx="134" cy="43" r="4.5"/>
+      <circle cx="170" cy="43" r="3"/><rect x="154" y="40" width="6" height="6"/>
+      <rect x="20" y="64" width="160" height="84"/>
+      <path d="M20 72h160M20 80h160M20 88h160M20 96h160M20 104h160M20 112h160M20 120h160M20 128h160M20 136h160M20 144h160" stroke-width=".4"/>
+      <rect x="86" y="68" width="28" height="8" fill="currentColor" fill-opacity=".08"/>
+    </symbol>
+    <symbol id="i-pedal" viewBox="0 0 120 180" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round">
+      <rect x="22" y="12" width="76" height="156"/>
+      <circle cx="40" cy="40" r="8"/><circle cx="60" cy="40" r="8"/><circle cx="80" cy="40" r="8"/>
+      <path d="M40 40 L36 34 M60 40 L60 32 M80 40 L85 34" stroke-width=".8"/>
+      <circle cx="60" cy="68" r="2.4" fill="currentColor"/>
+      <rect x="34" y="84" width="52" height="26"/>
+      <path d="M40 94h40M40 101h26" stroke-width=".5"/>
+      <circle cx="60" cy="140" r="11"/><circle cx="60" cy="140" r="6"/>
+      <rect x="12" y="60" width="10" height="12"/><rect x="98" y="60" width="10" height="12"/>
+    </symbol>
+    <symbol id="i-drum" viewBox="0 0 200 170" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round">
+      <ellipse cx="100" cy="52" rx="74" ry="18"/>
+      <ellipse cx="100" cy="52" rx="68" ry="15" stroke-width=".5"/>
+      <path d="M26 52 V118 M174 52 V118"/>
+      <path d="M26 118 A74 18 0 0 0 174 118"/>
+      <path d="M44 66 V106 M72 70 V112 M100 71 V114 M128 70 V112 M156 66 V106" stroke-width=".7"/>
+      <path d="M40 66 h8 M68 70 h8 M96 71 h8 M124 70 h8 M152 66 h8 M40 106 h8 M68 112 h8 M96 114 h8 M124 112 h8 M152 106 h8" stroke-width=".7"/>
+      <path d="M60 20 L116 46 M140 20 L92 46" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-cymbal" viewBox="0 0 200 170" fill="none" stroke="currentColor" stroke-width="1.1">
+      <ellipse cx="100" cy="70" rx="84" ry="20"/>
+      <ellipse cx="100" cy="66" rx="16" ry="5"/>
+      <ellipse cx="100" cy="70" rx="60" ry="14" stroke-width=".4"/><ellipse cx="100" cy="70" rx="38" ry="9" stroke-width=".4"/>
+      <path d="M100 62 V160 M84 160 H116" />
+    </symbol>
+    <symbol id="i-mic" viewBox="0 0 100 300" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round">
+      <circle cx="50" cy="62" r="26"/>
+      <path d="M26 54h48M25 62h50M26 70h48M30 46h40M30 78h40M37 40h26M37 84h26" stroke-width=".4"/>
+      <path d="M30 90 H70 L66 102 H34 Z"/>
+      <path d="M34 102 L42 262 H58 L66 102"/>
+      <path d="M42 262 V276 H58 V262"/>
+      <path d="M40 150h20" stroke-width=".5"/>
+    </symbol>
+    <symbol id="i-interface" viewBox="0 0 200 140" fill="none" stroke="currentColor" stroke-width="1.1">
+      <rect x="10" y="40" width="180" height="62"/>
+      <circle cx="38" cy="71" r="14"/><circle cx="38" cy="71" r="5"/>
+      <circle cx="76" cy="71" r="14"/><circle cx="76" cy="71" r="5"/>
+      <circle cx="132" cy="71" r="16"/><path d="M132 71 L126 60" stroke-width=".8"/>
+      <circle cx="168" cy="60" r="5"/><circle cx="168" cy="84" r="4"/>
+      <path d="M104 52 v38" stroke-width=".5"/>
+    </symbol>
+    <symbol id="i-strings" viewBox="0 0 160 200" fill="none" stroke="currentColor" stroke-width="1.1">
+      <rect x="22" y="14" width="116" height="172"/>
+      <circle cx="80" cy="96" r="38"/><circle cx="80" cy="96" r="30" stroke-width=".5"/><circle cx="80" cy="96" r="22" stroke-width=".5"/>
+      <path d="M36 32h60M36 40h40M36 164h88M36 172h50" stroke-width=".6"/>
+    </symbol>
+    <symbol id="i-sticks" viewBox="0 0 160 300" fill="none" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round">
+      <path d="M58 20 C54 20 52 26 54 30 L50 282 H62 L60 30 C62 26 62 20 58 20 Z"/>
+      <path d="M98 20 C94 20 92 26 94 30 L90 282 H102 L100 30 C102 26 102 20 98 20 Z"/>
+    </symbol>
+    <!-- Íconos de interfaz (equivalentes a Lucide en la app real) -->
+    <symbol id="ic-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5 21 21"/></symbol>
+    <symbol id="ic-bag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5 8h14l-1 13H6z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></symbol>
+    <symbol id="ic-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></symbol>
+    <symbol id="ic-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+    <symbol id="ic-down" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></symbol>
+    <symbol id="ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+    <symbol id="ic-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
+  </defs>
+</svg>
+
+<main class="doc">
+
+<header class="doc-head">
+  <div>
+    <h1><span data-brand>PANELLI</span> · RFC-001 · Exploración de dirección de arte</h1>
+    <p>Tres direcciones visuales para la demo comercial. Cada una muestra navegación, portada, listado de categoría, tarjetas de producto y una versión móvil. Son composiciones de referencia, no la aplicación final.</p>
+  </div>
+  <nav class="doc-toc" aria-label="Índice del documento">
+    <a href="#dir-a">A · Taller</a><a href="#dir-b">B · Backline</a><a href="#dir-c">C · Mostrador</a><a href="#veredicto">Recomendación</a>
+  </nav>
+</header>
+
+<div class="doc-notes">
+  <div><b>Imágenes</b>Todas las imágenes de producto son dibujos lineales temporales, marcados como «Imagen temporal». Se reemplazan por fotografía propia o autorizada según el manifiesto de assets del RFC.</div>
+  <div><b>Tipografías</b>Para abrirse sin conexión, este archivo usa fuentes del sistema que aproximan las elegidas. La app real autoaloja las fuentes indicadas en cada ficha (licencia OFL).</div>
+  <div><b>Datos</b>Marcas y modelos son reales. Precios en ARS y stock son de demostración y no representan el catálogo del local. Dirección, horarios y teléfono quedan «a confirmar».</div>
+</div>
+
+<!-- =======================================================
+     A — TALLER
+     ======================================================= -->
+<section class="dir" id="dir-a">
+  <div class="dir-title"><span class="k">DIRECCIÓN A</span><h2>Taller</h2><span class="rec">Recomendada</span></div>
+  <div class="sheet">
+    <div>
+      <h3>Concepto</h3>
+      <p>Un catálogo editorial con criterio de luthier: el local como un lugar donde los instrumentos se eligen de a uno. Tipografía serif de revista, índices numerados, reglas finas y epígrafes tipo «Fig. 01». La cercanía con Aesop y Kith está en el ritmo y el silencio, no en la estética de lujo.</p>
+      <h3 style="margin-top:18px">Jerarquía</h3>
+      <p>Serif grande para lo que se recuerda (titulares, modelos). Sans para lo que se usa (navegación, filtros, botones). Mono para lo que se compara (precios, stock, referencias). Cobre solo para estados activos y precio en oferta.</p>
+    </div>
+    <div>
+      <h3>Color</h3>
+      <div class="sw">
+        <div style="background:#161614;color:#EDEAE1">Ink<br>#161614</div>
+        <div style="background:#FAFAF7;color:#161614;border:1px solid #ddd">Paper<br>#FAFAF7</div>
+        <div style="background:#EDEAE1;color:#161614">Ivory<br>#EDEAE1</div>
+        <div style="background:#BD6240;color:#161614">Copper<br>#BD6240</div>
+        <div style="background:#6B675E;color:#FAFAF7">Stone*<br>#6B675E</div>
+      </div>
+      <p>Ink sobre Paper 17,3:1. *Stone se oscurece de #77736A a #6B675E: el original da 3,9:1 sobre Ivory y no llega a AA. Cobre en texto chico usa #A14F2E (5,5:1); #BD6240 queda para superficies y texto grande.</p>
+      <h3 style="margin-top:18px">Espaciado</h3>
+      <p>Base 4 px, escala 4·8·12·16·24·32·48·72·96. Grilla de 12 columnas con margen de 48 px. El contenido arranca en la columna 3: la columna 1–2 lleva rótulos de sección.</p>
+    </div>
+    <div>
+      <h3>Tipografía (app real)</h3>
+      <div class="spec"><span style="font:400 30px/1 var(--serif)">Newsreader</span><br><span style="font:500 11px var(--mono);color:#666">Display y modelos · 400 / 400 itálica</span></div>
+      <div class="spec"><span style="font:500 18px var(--sans)">IBM Plex Sans</span><br><span style="font:500 11px var(--mono);color:#666">Interfaz y texto · 400 / 500</span></div>
+      <div class="spec"><span style="font:500 15px var(--mono)">IBM Plex Mono · $ 2.390.000</span><br><span style="font:500 11px var(--mono);color:#666">Precios, stock, referencias · cifras tabulares</span></div>
+      <h3 style="margin-top:6px">Imagen</h3>
+      <p>Producto completo, centrado, sobre fondo Ivory parejo, sin sombra. Proporción 4:5. Una foto de detalle por producto (mástil, perillas) para la galería. Ambientación del local en 3:2.</p>
+    </div>
+  </div>
+
+  <div class="frame-label"><span>A · Portada · escritorio 1280</span><span>/</span></div>
+  <div class="frame"><div class="chrome"><i></i><i></i><i></i><span>localhost:3000/</span></div>
+  <div class="canvas A">
+    <div class="demo"><span>Demo comercial · Precios, stock y pedidos simulados</span><span>Bahía Blanca</span></div>
+    <header class="hd">
+      <div class="wm"><b data-brand>PANELLI</b><small>Instrumentos</small></div>
+      <nav class="nav"><a href="#" class="on">Guitarras</a><a href="#">Bajos</a><a href="#">Amplificadores</a><a href="#">Pedales</a><a href="#">Batería</a><a href="#">Audio</a><a href="#">Accesorios</a><a href="#">El local</a></nav>
+      <div class="tools"><span><svg><use href="#ic-search"/></svg>Buscar</span><span><svg><use href="#ic-bag"/></svg>(2)</span></div>
+    </header>
+    <section class="hero">
+      <div class="hero-t">
+        <p class="over">Instrumentos y audio · Bahía Blanca</p>
+        <h1>Guitarras, amplificadores y <em>todo lo que suena.</em></h1>
+        <p class="lead">Un catálogo para elegir con tiempo, comparar con calma y probar en el local.</p>
+        <div class="ctas"><a class="btn" href="#">Ver el catálogo <svg><use href="#ic-arrow"/></svg></a><a class="lnk" href="#">Cómo llegar al local</a></div>
+      </div>
+      <figure class="hero-f" data-hero="A" data-id="1"></figure>
+    </section>
+    <section class="sec">
+      <p class="sec-k">Índice</p>
+      <div class="sec-b index" data-index="A"></div>
+    </section>
+    <section class="sec">
+      <p class="sec-k">Ingresos<br>recientes</p>
+      <div class="sec-b">
+        <div class="sec-h"><h2>Recién llegados al local</h2><a class="lnk" href="#">Ver todo</a></div>
+        <div class="arrivals" data-cards="A" data-ids="5,11,15"></div>
+      </div>
+    </section>
+    <section class="store">
+      <h2>Vení a<br>probarlo.</h2>
+      <dl>
+        <dt>Dirección</dt><dd class="tbd">A confirmar con el local · Bahía Blanca</dd>
+        <dt>Horarios</dt><dd class="tbd">A confirmar</dd>
+        <dt>Contacto</dt><dd class="tbd">A confirmar</dd>
+        <dt>Retiro</dt><dd>Las compras de la demo se simulan con retiro en el local.</dd>
+      </dl>
+    </section>
+    <footer class="ft"><span data-brand>PANELLI</span><span>Demo comercial · No se procesan pagos ni pedidos reales</span></footer>
+  </div></div>
+
+  <div class="frame-label"><span>A · Categoría · Guitarras</span><span>/categorias/guitarras</span></div>
+  <div class="frame"><div class="chrome"><i></i><i></i><i></i><span>localhost:3000/categorias/guitarras?orden=relevancia</span></div>
+  <div class="canvas A">
+    <header class="hd">
+      <div class="wm"><b data-brand>PANELLI</b><small>Instrumentos</small></div>
+      <nav class="nav"><a href="#" class="on">Guitarras</a><a href="#">Bajos</a><a href="#">Amplificadores</a><a href="#">Pedales</a><a href="#">Batería</a><a href="#">Audio</a><a href="#">Accesorios</a><a href="#">El local</a></nav>
+      <div class="tools"><span><svg><use href="#ic-search"/></svg>Buscar</span><span><svg><use href="#ic-bag"/></svg>(2)</span></div>
+    </header>
+    <p class="crumb">Inicio / Guitarras</p>
+    <div class="cat-h">
+      <h1>Guitarras<sup>07</sup></h1>
+      <p>Eléctricas, acústicas y electroacústicas. Precios y stock de demostración.</p>
+    </div>
+    <div class="subtabs">
+      <a href="#" class="on">Todas</a><a href="#">Eléctricas</a><a href="#">Acústicas</a>
+      <span class="sort">Ordenar: <b>Relevancia</b><span>Menor precio</span><span>Mayor precio</span><span>Novedades</span></span>
+    </div>
+    <div class="cat-b">
+      <aside class="filters" aria-label="Filtros">
+        <fieldset><h4>Marca</h4>
+          <span class="chk on"><i></i>Fender<small>1</small></span><span class="chk"><i></i>Gibson<small>1</small></span><span class="chk"><i></i>Squier<small>1</small></span><span class="chk"><i></i>Epiphone<small>1</small></span><span class="chk"><i></i>Martin<small>1</small></span><span class="chk"><i></i>Taylor<small>1</small></span><span class="chk"><i></i>Yamaha<small>1</small></span>
+        </fieldset>
+        <fieldset><h4>Precio (ARS)</h4><div class="range"><span>$ 500.000</span><span>$ 7.500.000</span></div></fieldset>
+        <fieldset><h4>Disponibilidad</h4><span class="chk on"><i></i>Solo con stock</span></fieldset>
+      </aside>
+      <div class="grid3" data-cards="A" data-ids="2,1,3,4,5,6,7" data-feature="0"></div>
+    </div>
+  </div></div>
+
+  <div class="frame-label"><span>A · Móvil 375 y estados de tarjeta</span><span></span></div>
+  <div class="pair">
+    <div class="phone"><div class="canvas A m">
+      <div class="demo"><span>Demo · precios simulados</span></div>
+      <header class="hd"><div class="wm"><b data-brand>PANELLI</b></div><div class="tools"><svg><use href="#ic-search"/></svg><svg><use href="#ic-bag"/></svg><svg><use href="#ic-menu"/></svg></div></header>
+      <section class="hero">
+        <p class="over">Instrumentos y audio · Bahía Blanca</p>
+        <h1>Guitarras, amplificadores y <em>todo lo que suena.</em></h1>
+        <p class="lead">Un catálogo para elegir con tiempo y probar en el local.</p>
+        <div class="ctas"><a class="btn" href="#">Ver el catálogo <svg><use href="#ic-arrow"/></svg></a><a class="lnk" href="#">Cómo llegar al local</a></div>
+        <figure class="hero-f" data-hero="A" data-id="1"></figure>
+      </section>
+      <section class="sec"><p class="sec-k">Índice</p><div class="index" data-index="A"></div></section>
+      <section class="sec"><p class="sec-k">Recién llegados</p><div class="m2" data-cards="A" data-ids="5,11,15,21"></div></section>
+    </div></div>
+    <div class="pair-notes">
+      <h4>Tarjeta de producto</h4>
+      <p>Sin bordes ni sombras: la tarjeta es la foto, una regla negra y tres líneas. Marca en mono (filtra la vista rápido), modelo en serif (lo que se recuerda), precio en mono tabular (lo que se compara). El hover oscurece apenas el fondo de la foto.</p>
+      <h4>Estados de stock</h4>
+      <div class="A" style="background:transparent;padding:6px 0 18px">
+        <p class="stock"><i></i>En stock</p>
+        <p class="stock low" style="margin-top:6px"><i></i>Últimas 2 unidades</p>
+        <p class="stock out" style="margin-top:6px"><i></i>Sin stock · Avisarme</p>
+      </div>
+      <h4>Movimiento</h4>
+      <p>Solo tres animaciones: entrada del carrito lateral, cambio de foto en la galería (fundido 200 ms) y subrayado de navegación. Todo respeta «reducir movimiento».</p>
+      <h4>Riesgo de la dirección</h4>
+      <p>Depende de fotografía pareja. Con fotos de fondos mezclados pierde fuerza; por eso el fondo Ivory se fija en el manifiesto de imágenes.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =======================================================
+     B — BACKLINE
+     ======================================================= -->
+<section class="dir" id="dir-b">
+  <div class="dir-title"><span class="k">DIRECCIÓN B</span><h2>Backline</h2></div>
+  <div class="sheet">
+    <div>
+      <h3>Concepto</h3>
+      <p>La cultura del escenario y la sala de ensayo: fondos oscuros, tipografía condensada a escala de afiche, rótulos de cinta de embalar y numeración tipo setlist. Toma la autenticidad de Chicago Music Exchange sin su estética vintage. Es la dirección más memorable en una presentación.</p>
+      <h3 style="margin-top:18px">Jerarquía</h3>
+      <p>Titulares condensados en mayúsculas a 150–200 px, que funcionan como imagen. Mono en mayúsculas para todo lo funcional. El ámbar (cobre aclarado para fondo oscuro) marca números, estados y foco.</p>
+    </div>
+    <div>
+      <h3>Color</h3>
+      <div class="sw">
+        <div style="background:#121210;color:#EDEAE1">Stage<br>#121210</div>
+        <div style="background:#1C1B18;color:#EDEAE1">Panel<br>#1C1B18</div>
+        <div style="background:#EDEAE1;color:#121210">Ivory<br>#EDEAE1</div>
+        <div style="background:#E08A5F;color:#121210">Amber<br>#E08A5F</div>
+        <div style="background:#E6DFCB;color:#121210">Tape<br>#E6DFCB</div>
+      </div>
+      <p>Ivory sobre Stage 15,6:1. Ámbar sobre Stage 7,1:1. Gris de apoyo #8E8A80 a 5,5:1. Nada de degradados de color: solo un foco radial neutro detrás del producto, como luz de escenario.</p>
+      <h3 style="margin-top:18px">Espaciado</h3>
+      <p>Base 4 px, márgenes de 40 px, módulos sin aire entre sí separados por líneas de 1 px (#33312C). Densidad alta en listados, escala enorme en titulares.</p>
+    </div>
+    <div>
+      <h3>Tipografía (app real)</h3>
+      <div class="spec"><span style="font:800 32px/1 var(--cond);text-transform:uppercase">Archivo Condensed</span><br><span style="font:500 11px var(--mono);color:#666">Display · eje de ancho 62 · 800</span></div>
+      <div class="spec"><span style="font:500 18px var(--sans)">Archivo</span><br><span style="font:500 11px var(--mono);color:#666">Texto · 400 / 500</span></div>
+      <div class="spec"><span style="font:500 14px var(--mono);text-transform:uppercase">Martian Mono · Ref. PNL-0011</span><br><span style="font:500 11px var(--mono);color:#666">Rótulos, precios chicos, navegación</span></div>
+      <h3 style="margin-top:6px">Imagen</h3>
+      <p>Producto recortado sobre negro con luz cenital, más fotos de ambiente en sala o escenario (de clientes o músicos locales, con permiso). Exige recorte de fondo de cada foto.</p>
+    </div>
+  </div>
+
+  <div class="frame-label"><span>B · Portada · escritorio 1280</span><span>/</span></div>
+  <div class="frame"><div class="chrome"><i></i><i></i><i></i><span>localhost:3000/</span></div>
+  <div class="canvas B">
+    <div class="demo"><span>Demo comercial · precios y stock simulados</span><span>Bahía Blanca</span></div>
+    <header class="hd">
+      <div class="wm" data-brand>PANELLI</div>
+      <nav class="nav"><a href="#" class="on"><span>01</span>Guitarras</a><a href="#"><span>02</span>Bajos</a><a href="#"><span>03</span>Amplis</a><a href="#"><span>04</span>Pedales</a><a href="#"><span>05</span>Batería</a><a href="#"><span>06</span>Audio</a><a href="#"><span>07</span>Accesorios</a></nav>
+      <div class="tools"><span><svg><use href="#ic-search"/></svg>Buscar</span><span><svg><use href="#ic-bag"/></svg>Carrito [02]</span></div>
+    </header>
+    <section class="hero">
+      <h1><span>Del local</span><span class="o">al</span><span>escenario.</span></h1>
+      <div class="hero-img" data-hero="B" data-id="11"></div>
+      <div class="facts">
+        <div><b>08</b>Categorías</div><div><b>24</b>Productos de demo</div><div><b>ARS</b>Precios en pesos</div><div><b>BB</b>Bahía Blanca</div>
+      </div>
+    </section>
+    <section class="sec">
+      <div class="sec-h"><h2>Setlist</h2><small>Categorías / 08</small></div>
+      <div class="setlist" data-index="B"></div>
+    </section>
+    <section class="sec">
+      <div class="sec-h"><h2>Recién llegados</h2><small>Ver todo →</small></div>
+      <div class="rail" data-cards="B" data-ids="1,15,20,8"></div>
+    </section>
+    <section class="store">
+      <h2>El<br>local</h2>
+      <ul>
+        <li><span class="tape">Dirección</span>A confirmar · Bahía Blanca</li>
+        <li><span class="tape">Horarios</span>A confirmar</li>
+        <li><span class="tape">Contacto</span>A confirmar</li>
+      </ul>
+    </section>
+    <footer class="ft"><span data-brand>PANELLI</span><span>Demo · sin pagos ni pedidos reales</span></footer>
+  </div></div>
+
+  <div class="frame-label"><span>B · Categoría · Guitarras (vista lista)</span><span>/categorias/guitarras</span></div>
+  <div class="frame"><div class="chrome"><i></i><i></i><i></i><span>localhost:3000/categorias/guitarras?vista=lista</span></div>
+  <div class="canvas B">
+    <header class="hd">
+      <div class="wm" data-brand>PANELLI</div>
+      <nav class="nav"><a href="#" class="on"><span>01</span>Guitarras</a><a href="#"><span>02</span>Bajos</a><a href="#"><span>03</span>Amplis</a><a href="#"><span>04</span>Pedales</a><a href="#"><span>05</span>Batería</a><a href="#"><span>06</span>Audio</a><a href="#"><span>07</span>Accesorios</a></nav>
+      <div class="tools"><span><svg><use href="#ic-search"/></svg>Buscar</span><span><svg><use href="#ic-bag"/></svg>Carrito [02]</span></div>
+    </header>
+    <div class="cat-h"><h1>Guitarras</h1><div class="cnt"><b>07</b>Resultados</div></div>
+    <div class="bar">
+      <button class="on">Todas</button><button>Eléctricas</button><button>Acústicas</button>
+      <button>Marca <svg><use href="#ic-down"/></svg></button><button>Precio <svg><use href="#ic-down"/></svg></button><button>Con stock</button>
+      <button class="sp">Orden: relevancia <svg><use href="#ic-down"/></svg></button>
+    </div>
+    <div class="rows" data-rows="B" data-ids="1,2,3,4,5,6"></div>
+  </div></div>
+
+  <div class="frame-label"><span>B · Móvil 375</span><span></span></div>
+  <div class="pair">
+    <div class="phone" style="background:#121210"><div class="canvas B m">
+      <div class="demo"><span>Demo · precios simulados</span></div>
+      <header class="hd"><div class="wm" data-brand>PANELLI</div><div class="tools"><svg><use href="#ic-search"/></svg><svg><use href="#ic-bag"/></svg><svg><use href="#ic-menu"/></svg></div></header>
+      <section class="hero">
+        <h1><span>Del local</span><span class="o">al</span><span>escenario.</span></h1>
+        <div class="hero-img" data-hero="B" data-id="11"></div>
+        <div class="facts"><div><b>08</b>Categorías</div><div><b>24</b>Productos demo</div></div>
+      </section>
+      <section class="sec"><div class="sec-h"><h2>Setlist</h2></div><div class="setlist" data-index="B"></div></section>
+      <section class="sec"><div class="m2" data-cards="B" data-ids="1,15,20,8"></div></section>
+    </div></div>
+    <div class="pair-notes">
+      <h4>Por qué impacta</h4>
+      <p>La portada se lee como un afiche de show. En una reunión con el dueño genera reacción inmediata y transmite que conocemos la cultura del músico.</p>
+      <h4>Por qué no la recomendamos como base</h4>
+      <p>Un fondo oscuro obliga a recortar cada foto de producto y castiga las fotos hechas en el local. Los listados largos en negro cansan y los accesorios baratos (cuerdas, púas) quedan fuera de tono con la épica de la portada. Sirve como recurso puntual: una sección de amplificadores o una campaña.</p>
+      <h4>Riesgo de la dirección</h4>
+      <p>La tipografía condensada a 196 px depende mucho de la fuente final; con una sustituta queda ordinaria. Más costosa en fotografía.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =======================================================
+     C — MOSTRADOR
+     ======================================================= -->
+<section class="dir" id="dir-c">
+  <div class="dir-title"><span class="k">DIRECCIÓN C</span><h2>Mostrador</h2></div>
+  <div class="sheet">
+    <div>
+      <h3>Concepto</h3>
+      <p>La claridad del vendedor que sabe: todo se encuentra, se compara y se entiende. Grilla suiza, una sola familia sans con cifras tabulares, búsqueda como protagonista y facetas con conteos. Toma la usabilidad de Thomann con la limpieza de Kith.</p>
+      <h3 style="margin-top:18px">Jerarquía</h3>
+      <p>Jerarquía por peso y tamaño dentro de una sola familia. Precio en negrita como dato principal de la tarjeta. El cobre oscuro se reserva para acciones y estados; el verde, solo para «en stock».</p>
+    </div>
+    <div>
+      <h3>Color</h3>
+      <div class="sw">
+        <div style="background:#FFFFFF;color:#161614;border:1px solid #ddd">White<br>#FFFFFF</div>
+        <div style="background:#F3F2EE;color:#161614">Surface<br>#F3F2EE</div>
+        <div style="background:#161614;color:#fff">Ink<br>#161614</div>
+        <div style="background:#A3461F;color:#fff">Copper<br>#A3461F</div>
+        <div style="background:#2F5D3A;color:#fff">Stock<br>#2F5D3A</div>
+      </div>
+      <p>Ink sobre blanco 18,1:1. Cobre oscuro sobre blanco 6,1:1, apto para botones con texto blanco. Gris #5F5B53 a 6,8:1 para texto secundario.</p>
+      <h3 style="margin-top:18px">Espaciado</h3>
+      <p>Base 4 px, márgenes de 32 px, gutter de 20 px. Listado de 4 a 5 columnas en escritorio y 2 en móvil. Densidad media-alta, pensada para catálogos de cientos de productos.</p>
+    </div>
+    <div>
+      <h3>Tipografía (app real)</h3>
+      <div class="spec"><span style="font:700 28px/1 var(--sans);letter-spacing:-.03em">Schibsted Grotesk</span><br><span style="font:500 11px var(--mono);color:#666">Una familia · 400 / 500 / 700 · cifras tabulares</span></div>
+      <div class="spec"><span style="font:700 20px var(--sans)">$ 2.390.000</span><br><span style="font:500 11px var(--mono);color:#666">Precio 20 px / 700 en tarjeta</span></div>
+      <h3 style="margin-top:6px">Imagen</h3>
+      <p>Producto sobre fondo claro uniforme (#F3F2EE), estilo ficha técnica. Es la que mejor tolera fotos de proveedor y fotos del local mezcladas.</p>
+    </div>
+  </div>
+
+  <div class="frame-label"><span>C · Portada · escritorio 1280</span><span>/</span></div>
+  <div class="frame"><div class="chrome"><i></i><i></i><i></i><span>localhost:3000/</span></div>
+  <div class="canvas C">
+    <div class="util"><span>Bahía Blanca · Horarios a confirmar</span><span><b>Demo comercial</b> · precios, stock y pedidos simulados</span></div>
+    <header class="hd">
+      <div class="wm" data-brand>PANELLI</div>
+      <div class="search"><svg><use href="#ic-search"/></svg>Buscá por marca, modelo o categoría<kbd>/</kbd></div>
+      <div class="tools"><span>El local</span><span><svg><use href="#ic-bag"/></svg><em>2</em></span></div>
+    </header>
+    <nav class="nav"><a href="#">Guitarras eléctricas</a><a href="#">Acústicas</a><a href="#">Bajos</a><a href="#">Amplificadores</a><a href="#">Pedales</a><a href="#">Batería y percusión</a><a href="#">Audio</a><a href="#">Accesorios</a></nav>
+    <section class="lead">
+      <div><h1>Todo el local, ordenado para encontrarlo rápido.</h1><p>Instrumentos, amplificación y audio con precio y disponibilidad a la vista.</p></div>
+      <div class="tiles" data-tiles="C"></div>
+    </section>
+    <section class="sec">
+      <div class="sec-h"><h2>Más consultados</h2><a href="#">Ver todos</a></div>
+      <div class="grid5" data-cards="C" data-ids="1,11,15,21,22"></div>
+    </section>
+    <div class="brands"><span>Fender</span><span>Gibson</span><span>Martin</span><span>Taylor</span><span>Yamaha</span><span>Boss</span><span>Vox</span><span>Pearl</span><span>Shure</span><span>Focusrite</span></div>
+    <section class="info">
+      <div><h3>El local</h3><p>Dirección a confirmar, Bahía Blanca.</p></div>
+      <div><h3>Horarios</h3><p>A confirmar con el local.</p></div>
+      <div><h3>Retiro</h3><p>En la demo, todas las compras se simulan con retiro en el local.</p></div>
+      <div><h3>Pagos</h3><p>Checkout simulado. No se procesan pagos.</p></div>
+    </section>
+    <footer class="ft"><span data-brand>PANELLI</span><span>Demo comercial</span></footer>
+  </div></div>
+
+  <div class="frame-label"><span>C · Categoría · Guitarras</span><span>/categorias/guitarras</span></div>
+  <div class="frame"><div class="chrome"><i></i><i></i><i></i><span>localhost:3000/categorias/guitarras?marca=fender,gibson&amp;stock=1</span></div>
+  <div class="canvas C">
+    <header class="hd">
+      <div class="wm" data-brand>PANELLI</div>
+      <div class="search"><svg><use href="#ic-search"/></svg>Buscá por marca, modelo o categoría<kbd>/</kbd></div>
+      <div class="tools"><span>El local</span><span><svg><use href="#ic-bag"/></svg><em>2</em></span></div>
+    </header>
+    <nav class="nav"><a href="#" class="on">Guitarras eléctricas</a><a href="#">Acústicas</a><a href="#">Bajos</a><a href="#">Amplificadores</a><a href="#">Pedales</a><a href="#">Batería y percusión</a><a href="#">Audio</a><a href="#">Accesorios</a></nav>
+    <p class="crumb">Inicio › Guitarras</p>
+    <div class="cat-h">
+      <h1>Guitarras<small>7 resultados</small></h1>
+      <div class="tb"><span class="sel">Ordenar: Relevancia <svg><use href="#ic-down"/></svg></span><span class="view"><span class="on">Grilla</span><span>Lista</span></span></div>
+    </div>
+    <div class="cat-b">
+      <aside>
+        <div class="facet"><h4>Tipo</h4><span class="chk"><i></i>Eléctricas<small>4</small></span><span class="chk"><i></i>Acústicas<small>3</small></span></div>
+        <div class="facet"><h4>Marca</h4><span class="chk on"><i></i>Fender<small>1</small></span><span class="chk on"><i></i>Gibson<small>1</small></span><span class="chk"><i></i>Squier<small>1</small></span><span class="chk"><i></i>Epiphone<small>1</small></span><span class="chk"><i></i>Martin<small>1</small></span><span class="chk"><i></i>Taylor<small>1</small></span><span class="chk"><i></i>Yamaha<small>1</small></span></div>
+        <div class="facet"><h4>Precio</h4><div class="rng"><span><small>Desde</small>$ 500.000</span><span><small>Hasta</small>$ 7.500.000</span></div></div>
+        <div class="facet"><h4>Disponibilidad</h4><span class="chk on"><i></i>Con stock<small>6</small></span></div>
+      </aside>
+      <div>
+        <div class="active"><span>Fender <svg width="12" height="12"><use href="#ic-x"/></svg></span><span>Gibson <svg width="12" height="12"><use href="#ic-x"/></svg></span><span>Con stock <svg width="12" height="12"><use href="#ic-x"/></svg></span><a href="#">Limpiar filtros</a></div>
+        <div class="grid4" data-cards="C" data-ids="1,2,3,4,5,6,7"></div>
+      </div>
+    </div>
+  </div></div>
+
+  <div class="frame-label"><span>C · Móvil 375 · listado</span><span></span></div>
+  <div class="pair">
+    <div class="phone"><div class="canvas C m">
+      <div class="util"><span><b>Demo</b> · precios simulados</span></div>
+      <header class="hd"><div class="wm" data-brand>PANELLI</div><div class="tools"><span><svg><use href="#ic-bag"/></svg><em>2</em></span><svg><use href="#ic-menu"/></svg></div></header>
+      <div class="msearch"><div class="search"><svg><use href="#ic-search"/></svg>Buscá marca o modelo</div></div>
+      <nav class="chips"><a href="#" class="on">Guitarras</a><a href="#">Bajos</a><a href="#">Amplificadores</a><a href="#">Pedales</a><a href="#">Batería</a><a href="#">Audio</a></nav>
+      <div class="cat-h"><h1>Guitarras<small>7</small></h1></div>
+      <div class="m2" data-cards="C" data-ids="1,2,3,4,5,6"></div>
+      <div class="sticky"><span>Ordenar</span><span>Filtrar (2)</span></div>
+    </div></div>
+    <div class="pair-notes">
+      <h4>Por qué funciona</h4>
+      <p>Es la que mejor escala a un catálogo real de cientos de artículos y la más tolerante con fotos dispares. Búsqueda visible, facetas con conteos y filtros activos removibles: el patrón que el cliente de Thomann ya conoce.</p>
+      <h4>Por qué no la recomendamos como base</h4>
+      <p>En una demo frente al dueño se parece demasiado a «una tienda online más». No comunica cultura ni diferencia frente a Mercado Libre. Sus mecanismos de catálogo, en cambio, los adoptamos en la dirección A.</p>
+      <h4>Riesgo de la dirección</h4>
+      <p>Bajo riesgo técnico; alto riesgo de verse genérica.</p>
+    </div>
+  </div>
+</section>
+
+<!-- =======================================================
+     Recomendación
+     ======================================================= -->
+<section class="dir" id="veredicto">
+  <div class="dir-title"><span class="k">COMPARACIÓN</span><h2>Recomendación</h2></div>
+  <table class="compare">
+    <thead><tr><th>Criterio</th><th>A · Taller</th><th>B · Backline</th><th>C · Mostrador</th></tr></thead>
+    <tbody>
+      <tr><td>Impacto en la presentación</td><td>Alto. Se ve curado y propio.</td><td>Muy alto. Reacción inmediata.</td><td>Medio. Correcto, previsible.</td></tr>
+      <tr><td>Credibilidad para productos caros</td><td>Muy alta (Martin, Gibson).</td><td>Media. Más show que vitrina.</td><td>Alta.</td></tr>
+      <tr><td>Usabilidad de catálogo</td><td>Alta, sumando las facetas de C.</td><td>Media. Listados oscuros cansan.</td><td>Muy alta.</td></tr>
+      <tr><td>Tolerancia a fotos dispares</td><td>Media. Pide fondo parejo.</td><td>Baja. Pide recorte de cada foto.</td><td>Alta.</td></tr>
+      <tr><td>Accesibilidad y contraste</td><td>AA con ajuste de Stone y cobre.</td><td>AA, pero el texto fino sobre negro exige cuidado.</td><td>AA sin ajustes.</td></tr>
+      <tr><td>Costo de implementación hoy</td><td>Bajo.</td><td>Medio (fotos, tipografía).</td><td>Bajo.</td></tr>
+    </tbody>
+  </table>
+  <div class="verdict">
+    <div>
+      <h3>Recomendamos A · Taller, con la mecánica de catálogo de C.</h3>
+      <p>Para un local establecido, la diferencia frente a Mercado Libre no está en tener más productos, sino en el criterio. «Taller» comunica eso: tipografía editorial, ritmo pausado y precios honestos a la vista. Funciona igual de bien para una Martin D-28 que para un juego de cuerdas.</p>
+      <p>En portada y ficha de producto manda el tono editorial de A. En listados, búsqueda y carrito usamos las facetas con conteo, filtros activos, orden y densidad de C, con la piel de A.</p>
+    </div>
+    <div>
+      <h3>Lo que tomamos de cada una</h3>
+      <ul>
+        <li><b>De A:</b> paleta, tipografía, grilla asimétrica, epígrafes, índice numerado de categorías.</li>
+        <li><b>De C:</b> búsqueda siempre visible, facetas con conteos, filtros activos removibles, barra fija «Filtrar / Ordenar» en móvil.</li>
+        <li><b>De B:</b> numeración de categorías y, como opción posterior, una sección oscura para amplificadores o campañas.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<script>
+/* Nombre configurable: en la app vive en src/config/site.ts */
+const BRAND = "PANELLI";
+document.querySelectorAll("[data-brand]").forEach(el => el.textContent = BRAND);
+
+/* Extracto tipado del catálogo de demo (ver RFC-001 §5). Precios y stock: DEMOSTRACIÓN. */
+const CATS = [
+  { slug:"guitarras-electricas", name:"Guitarras eléctricas", short:"Eléctricas", count:4, icon:"electric" },
+  { slug:"guitarras-acusticas",  name:"Guitarras acústicas",  short:"Acústicas",  count:3, icon:"acoustic" },
+  { slug:"bajos",                name:"Bajos",                short:"Bajos",      count:3, icon:"bass" },
+  { slug:"amplificadores",       name:"Amplificadores",       short:"Amplis",     count:3, icon:"amp" },
+  { slug:"pedales",              name:"Pedales de efecto",    short:"Pedales",    count:4, icon:"pedal" },
+  { slug:"bateria-percusion",    name:"Batería y percusión",  short:"Batería",    count:3, icon:"drum" },
+  { slug:"audio",                name:"Audio",                short:"Audio",      count:2, icon:"mic" },
+  { slug:"accesorios",           name:"Accesorios",           short:"Accesorios", count:2, icon:"strings" }
+];
+const P = [
+  { id:1,  brand:"Fender",   model:"Player II Stratocaster",          cat:"Guitarras eléctricas", price:2390000, stock:4, icon:"electric" },
+  { id:2,  brand:"Gibson",   model:"Les Paul Standard '50s",          cat:"Guitarras eléctricas", price:6950000, stock:1, icon:"single" },
+  { id:3,  brand:"Squier",   model:"Classic Vibe '50s Telecaster",    cat:"Guitarras eléctricas", price:1290000, stock:5, icon:"single" },
+  { id:4,  brand:"Epiphone", model:"SG Standard",                     cat:"Guitarras eléctricas", price:1150000, stock:0, icon:"electric" },
+  { id:5,  brand:"Martin",   model:"D-28",                            cat:"Guitarras acústicas",  price:7400000, stock:1, icon:"acoustic" },
+  { id:6,  brand:"Taylor",   model:"214ce",                           cat:"Guitarras acústicas",  price:3150000, stock:2, icon:"acoustic" },
+  { id:7,  brand:"Yamaha",   model:"FG800",                           cat:"Guitarras acústicas",  price:520000,  stock:9, icon:"acoustic" },
+  { id:8,  brand:"Fender",   model:"Player II Precision Bass",        cat:"Bajos",                price:2290000, stock:2, icon:"bass" },
+  { id:11, brand:"Fender",   model:"Blues Junior IV",                 cat:"Amplificadores",       price:1480000, stock:3, icon:"amp" },
+  { id:15, brand:"Ibanez",   model:"TS9 Tube Screamer",               cat:"Pedales de efecto",    price:260000,  stock:7, icon:"pedal" },
+  { id:20, brand:"Zildjian", model:"A Custom Crash 18\"",            cat:"Batería y percusión",  price:690000,  stock:2, icon:"cymbal" },
+  { id:21, brand:"Shure",    model:"SM58",                            cat:"Audio",                price:240000,  stock:12, icon:"mic" },
+  { id:22, brand:"Focusrite",model:"Scarlett 2i2 (4.ª gen.)",         cat:"Audio",                price:470000,  stock:0, icon:"interface" }
+];
+const byId = id => P.find(p => p.id === Number(id));
+const ars = n => "$ " + n.toLocaleString("es-AR");
+const ref = id => "PNL-" + String(id).padStart(4,"0");
+function stock(p){
+  if (p.stock === 0) return { k:"out", t:"Sin stock" };
+  if (p.stock <= 2)  return { k:"low", t: p.stock === 1 ? "Última unidad" : `Últimas ${p.stock} unidades` };
+  return { k:"", t:"En stock" };
+}
+function ph(p, extra=""){
+  const tall = ["electric","single","acoustic","bass","mic","sticks"].includes(p.icon);
+  const box = tall ? 'x="20" y="10" width="160" height="230"' : 'x="22" y="40" width="156" height="170"';
+  return `<div class="ph ${extra}"><svg viewBox="0 0 200 250" role="img" aria-label="Imagen temporal: ${p.brand} ${p.model}"><use href="#i-${p.icon}" ${box}/></svg><span class="ph-tag">Imagen temporal</span></div>`;
+}
+const R = {
+  A: p => { const s = stock(p); return `<article class="card"><a href="#">${ph(p)}<div class="meta"><p class="brand">${p.brand}</p><h3 class="model">${p.model}</h3><div class="row"><span class="price">${ars(p.price)}</span><span class="stock ${s.k}"><i></i>${s.t}</span></div></div></a></article>`; },
+  B: p => { const s = stock(p); return `<article class="card"><a href="#">${ph(p)}<div class="meta"><p class="ref"><span>${p.brand}</span><span>${ref(p.id)}</span></p><h3 class="model">${p.model}</h3><div class="row"><span class="price">${ars(p.price)}</span><span class="stock ${s.k}">${s.t}</span></div></div></a></article>`; },
+  C: p => { const s = stock(p); return `<article class="card">${ph(p)}<p class="brand">${p.brand}</p><h3 class="model">${p.model}</h3><p class="cat">${p.cat}</p><p class="price">${ars(p.price)}</p><p class="stock ${s.k}"><i></i>${s.t}</p><div class="act"><button class="add ${s.k==="out"?"dis":""}">${s.k==="out"?"Avisarme":"Agregar"}</button><span class="cmp"><i></i>Comparar</span></div></article>`; }
+};
+document.querySelectorAll("[data-cards]").forEach(el => {
+  const r = R[el.dataset.cards];
+  el.innerHTML = el.dataset.ids.split(",").map(id => r(byId(id))).join("");
+  if (el.dataset.feature !== undefined) el.children[Number(el.dataset.feature)].classList.add("feat");
+});
+document.querySelectorAll("[data-rows]").forEach(el => {
+  el.innerHTML = el.dataset.ids.split(",").map((id,i) => { const p = byId(id), s = stock(p);
+    return `<div class="lrow"><span class="n">${String(i+1).padStart(2,"0")}</span>${ph(p)}<div><p class="ref"><span>${p.brand} · ${ref(p.id)}</span></p><h3 class="model">${p.model}</h3></div><span class="price">${ars(p.price)}</span><span class="stock ${s.k}">${s.t}</span><button class="add ${s.k==="out"?"dis":""}">${s.k==="out"?"Avisarme":"Agregar"}</button></div>`; }).join("");
+});
+document.querySelectorAll("[data-hero]").forEach(el => {
+  const p = byId(el.dataset.id);
+  if (el.dataset.hero === "A") el.innerHTML = `${ph(p)}<figcaption><span>Fig. 01 — ${p.brand} ${p.model}</span><span>${ars(p.price)}</span></figcaption>`;
+  else el.innerHTML = `${ph(p)}<span class="tape">Ingreso reciente · ${p.brand} ${p.model}</span>`;
+});
+document.querySelectorAll("[data-index]").forEach(el => {
+  if (el.dataset.index === "A") el.innerHTML = CATS.map((c,i) => `<a href="#"><span>${String(i+1).padStart(2,"0")}</span><b>${c.name}</b><span>${String(c.count).padStart(2,"0")}</span></a>`).join("");
+  else el.innerHTML = CATS.map((c,i) => `<a href="#"><span>${String(i+1).padStart(2,"0")}</span><b>${c.short}</b><small>${c.count} productos demo</small><svg><use href="#ic-arrow"/></svg></a>`).join("");
+});
+document.querySelectorAll("[data-tiles]").forEach(el => {
+  el.innerHTML = CATS.map(c => `<a class="tile" href="#"><svg><use href="#i-${c.icon}"/></svg><span><b>${c.name}</b><br><small>${c.count} productos demo</small></span></a>`).join("");
+});
+</script>
+</body>
+</html>
