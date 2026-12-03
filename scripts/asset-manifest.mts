@@ -5,6 +5,7 @@
 import { writeFileSync } from "node:fs";
 import type { Product } from "../src/domain/types.ts";
 import { products as data } from "../src/data/mock/products.ts";
+import { rejectedPhotos, storePhotos, type StorePhoto } from "../src/data/store-photos.ts";
 
 const products: readonly Product[] = data;
 
@@ -25,14 +26,29 @@ for (const p of products) {
   }
 }
 
+const usage: Record<string, string> = {
+  salon: "Hero de portada; página /local (Fig. 04)",
+  strat: "Campaña «Para tocar en vivo» (portada)",
+  semisolida: "Página /local (Fig. 03)",
+  coleccion: "Página /local (Fig. 02)",
+  fachada: "Bloque «El local» (portada); página /local (Fig. 01)",
+};
+const photoRows = Object.entries(storePhotos as Record<string, StorePhoto>).map(
+  ([key, ph]) =>
+    `| \`${ph.id}\` | \`public${ph.src}\` | ${ph.width}×${ph.height} | ${usage[key] ?? "—"} | ${ph.original} |`,
+);
+const rejectedRows = rejectedPhotos.map((r) => `| ${r.original} | ${r.reason} |`);
+
 const md = `# Manifiesto de assets
 
 Generado con \`node scripts/asset-manifest.mts\`. No editar a mano.
 
 ## Estado
 
-- Todas las imágenes de producto son **ilustraciones temporales** dibujadas en código. Son propias, no reproducen fotos de los fabricantes y están rotuladas «Ilustración temporal» en la interfaz.
-- No hay fotografía de producto ni imagen de campaña todavía: los bancos de imágenes (Wikimedia Commons, Unsplash) no son accesibles desde el entorno de desarrollo, y no usamos imágenes de fabricantes sin autorización.
+- **Fotos del local (RFC-005.1):** cinco fotos reales del comercio, tomadas de su Instagram y entregadas por el cliente para esta demo el 2026-12-03. Se usan en superficies editoriales y del local (hero, una campaña, bloque «El local» y página /local). Solo se recortaron y se reexportaron sin metadatos; nunca se ampliaron.
+- Resolución baja (385–685 px de ancho, recompresión de WhatsApp): los diseños las muestran como láminas enmarcadas cerca de su tamaño nativo. Para producción conviene pedir los originales.
+- Todas las imágenes de producto siguen siendo **ilustraciones temporales** dibujadas en código, rotuladas «Ilustración temporal». Ninguna foto entregada es una toma de producto, ni permite confirmar el modelo exacto de un SKU del catálogo.
+- No usamos imágenes de fabricantes ni de bancos de imágenes sin autorización.
 - Tipografías: Newsreader e IBM Plex (SIL Open Font License 1.1), autoalojadas en \`src/fonts\`.
 
 ## Cómo reemplazar una imagen
@@ -47,9 +63,23 @@ Generado con \`node scripts/asset-manifest.mts\`. No editar a mano.
 
 | Uso | Descripción | Origen sugerido |
 |---|---|---|
-| Hero de portada | Foto editorial horizontal del local o de un instrumento en contexto | Sesión de fotos en el local |
-| Campañas «Tu primera guitarra» y «Para tocar en vivo» | Fotos de ambiente 4:5 o 3:2 | Sesión en el local / músicos locales con permiso |
+| Originales de las fotos del local | Los mismos archivos de Instagram en resolución completa (≥ 1600 px) | Cuenta del local |
+| Campaña «Tu primera guitarra» | Foto de ambiente 4:5 o 3:2 con guitarras de inicio (clásica, acústica) | Sesión en el local |
 | Productos | 3 tomas por producto: frente, detalle, clavijero o panel | Stock propio del local o material autorizado por cada marca |
+
+## Fotos del local
+
+| Asset | Archivo | Tamaño | Uso | Original y tratamiento |
+|---|---|---|---|---|
+${photoRows.join("\n")}
+
+Fuente y derechos: Instagram del local, entregadas por el cliente como material aprobado para esta demo.
+
+### Fotos entregadas y descartadas
+
+| Original | Motivo |
+|---|---|
+${rejectedRows.join("\n")}
 
 ## Imágenes por producto
 

@@ -5,7 +5,7 @@ A commercial demo storefront for a musical-instrument store in Bahía Blanca. Re
 ## Work in RFCs
 
 - Each RFC is implemented, validated and documented. Then **stop and wait for explicit approval**. Never start the next RFC on your own.
-- Status: RFC-001 to RFC-004 are approved. RFC-005 (release) is the latest and waits for approval. The demo is feature-complete: only fixes, docs and deployment from here, unless an RFC says otherwise.
+- Status: RFC-001 to RFC-004 are approved. RFC-005 (release) and RFC-005.1 (real store photos) wait for approval. The demo is feature-complete: only fixes, docs and deployment from here, unless an RFC says otherwise.
 - Each RFC report goes in `docs/rfc/RFC-xxx-*.md`, and its evidence in `docs/evidence/rfc-xxx/`. Report only results from commands that were actually run.
 - Commit locally after validation. The remote is `origin` = https://github.com/Juanjix/panelli-instrumentos-musicales (public; owner-managed), default branch `main`. Never force-push, rewrite pushed history, change visibility or put tokens in remote URLs.
 - Deployment target: Vercel (Next.js defaults, Node 22 via `engines`/`.nvmrc`, pinned pnpm, no env vars). The presenter's guide is `docs/DEMO_GUIDE.md`.
@@ -15,6 +15,7 @@ A commercial demo storefront for a musical-instrument store in Bahía Blanca. Re
 - Customer-facing text is in natural Argentinian Spanish (voseo). Prices are whole ARS, always formatted with `formatARS`.
 - **Never invent** business data, specs, testimonials, policies or delivery times. Unknown values are `null` in `src/config/site.ts`, shown as "A confirmar" or "Dato no disponible".
 - Product images are temporary SVG illustrations (`InstrumentArt`). Only owned or licensed photos may replace them (see `docs/assets/manifest.md`).
+- Store photos (RFC-005.1) live in `src/data/store-photos.ts` and are used only on editorial/store surfaces, never as a SKU image. Crop only: no grading or upscaling. Don't use photos of identifiable people without recorded consent.
 - No real database, auth, payments or personal data. No secrets in the repo, and `.env*` is gitignored.
 - Keep the demo non-indexable (root metadata `robots: { index: false, follow: false }`, `src/app/robots.ts`, `X-Robots-Tag` in `next.config.ts`). These are not access controls.
 - Checkout is simulated. Never collect names, ID numbers, addresses or card or bank data. Never present a demo order as a real payment.

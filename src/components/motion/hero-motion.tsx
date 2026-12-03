@@ -84,23 +84,21 @@ export function HeroMotion({
           0.15,
         )
         .fromTo(
-          q("instrument"),
-          { scale: 1.1, rotate: -6, autoAlpha: 0 },
-          {
-            scale: 1,
-            rotate: 0,
-            autoAlpha: 1,
-            duration: 1.2,
-            ease: "power3.out",
-          },
-          0.45,
-        )
-        .fromTo(
           q("caption"),
           { autoAlpha: 0 },
           { autoAlpha: 1, duration: 0.5 },
           "-=0.5",
         );
+      // The photo hero (RFC-005.1) has no illustrated instrument.
+      const instrument = q("instrument");
+      if (instrument.length) {
+        tl.fromTo(
+          instrument,
+          { scale: 1.1, rotate: -6, autoAlpha: 0 },
+          { scale: 1, rotate: 0, autoAlpha: 1, duration: 1.2, ease: "power3.out" },
+          0.45,
+        );
+      }
       return () => tl.progress(1);
     });
 
@@ -113,11 +111,10 @@ export function HeroMotion({
         end: "bottom top",
         scrub: 0.6,
       };
-      gsap.to(q("instrument"), {
-        yPercent: -7,
-        ease: "none",
-        scrollTrigger: trigger,
-      });
+      const instrument = q("instrument");
+      if (instrument.length) {
+        gsap.to(instrument, { yPercent: -7, ease: "none", scrollTrigger: trigger });
+      }
       gsap.to(q("grid"), { yPercent: 6, ease: "none", scrollTrigger: trigger });
       gsap.to(q("numeral"), {
         yPercent: 22,

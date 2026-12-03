@@ -1,4 +1,5 @@
 import type { CategorySlug, Collection } from "../../domain/types.ts";
+import type { StorePhotoKey } from "../store-photos.ts";
 
 /**
  * Commercial collections. Membership is defined by rules over the product
@@ -70,6 +71,8 @@ export type HomeBlock =
       primaryCta: { label: string; href: string };
       secondaryCta: { label: string; href: string };
       productSlug: string;
+      /** Store photo shown instead of the product illustration (RFC-005.1). */
+      photo?: StorePhotoKey;
     }
   | { type: "category-index"; title: string }
   | { type: "collection-rail"; collectionSlug: string; title: string; kicker: string }
@@ -82,11 +85,13 @@ export type HomeBlock =
       productSlug: string;
       tone: "ivory" | "ink";
       imageSide: "left" | "right";
+      /** Store photo shown instead of the product illustration (RFC-005.1). */
+      photo?: StorePhotoKey;
     }
   | { type: "spotlight"; kicker: string; productSlug: string }
   | { type: "collections-index"; title: string; kicker: string }
   | { type: "brands"; title: string; kicker: string }
-  | { type: "store"; title: string };
+  | { type: "store"; title: string; photo?: StorePhotoKey };
 
 export const homeBlocks: readonly HomeBlock[] = [
   {
@@ -98,6 +103,7 @@ export const homeBlocks: readonly HomeBlock[] = [
     primaryCta: { label: "Ver guitarras", href: "/categorias/guitarras" },
     secondaryCta: { label: "Todo el catálogo", href: "/productos" },
     productSlug: "fender-player-ii-stratocaster",
+    photo: "salon",
   },
   { type: "category-index", title: "Categorías" },
   { type: "collection-rail", collectionSlug: "recien-llegados", title: "Recién llegados", kicker: "Ingresos" },
@@ -122,10 +128,11 @@ export const homeBlocks: readonly HomeBlock[] = [
     productSlug: "fender-blues-junior-iv",
     tone: "ink",
     imageSide: "right",
+    photo: "strat",
   },
   { type: "collections-index", title: "Colecciones", kicker: "Explorar" },
   { type: "brands", title: "Marcas", kicker: "Explorar" },
-  { type: "store", title: "El local" },
+  { type: "store", title: "El local", photo: "fachada" },
 ];
 
 /** Featured links shown inside each mega-menu panel. */

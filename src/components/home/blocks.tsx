@@ -8,6 +8,8 @@ import { formatARS, pad2, totalStock } from "@/lib/format";
 import { ProductCard } from "@/components/catalog/product-card";
 import { ProductImage } from "@/components/media/product-image";
 import { InstrumentArt } from "@/components/media/instrument-art";
+import { StorePhotoImage } from "@/components/media/store-photo";
+import { storePhotos } from "@/data/store-photos";
 import { Price } from "@/components/ui/price";
 import { StockIndicator } from "@/components/ui/stock";
 import { HeroMotion } from "@/components/motion/hero-motion";
@@ -54,7 +56,7 @@ export async function HomeBlockView({
     case "brands":
       return <Brands block={block} />;
     case "store":
-      return <StoreIntro title={block.title} />;
+      return <StoreIntro block={block} />;
   }
 }
 
@@ -106,6 +108,7 @@ function Hero({
 }) {
   const product = findProduct(ctx, block.productSlug);
   const image = product?.images[0];
+  const photo = block.photo ? storePhotos[block.photo] : undefined;
   // "Guitarras, amplificadores y" -> ["Guitarras,", "amplificadores y"] + accent line.
   const lines = block.title.split(/(?<=,)\s+/);
   const categoryCount = new Set(ctx.products.map((p) => p.category)).size;
@@ -199,7 +202,58 @@ function Hero({
           </div>
         </div>
 
-        {product && image?.kind === "illustration" && (
+        {photo && (
+          <figure
+            data-hero="media"
+            className="relative flex min-h-[30rem] flex-col overflow-hidden bg-ivory sm:min-h-[38rem] lg:col-span-6 lg:min-h-0"
+          >
+            {/* Same drafting grid and numeral as the illustrated hero. */}
+            <div
+              aria-hidden
+              className="pointer-events-none absolute -inset-y-[10%] inset-x-0"
+              data-hero="grid"
+            >
+              <div className="h-full w-full bg-[linear-gradient(to_right,#d8d4c8_1px,transparent_1px),linear-gradient(to_bottom,#d8d4c8_1px,transparent_1px)] bg-[size:3.5rem_3.5rem] opacity-60" />
+            </div>
+            <span
+              aria-hidden
+              data-hero="numeral"
+              className="pointer-events-none absolute -top-[0.12em] left-4 font-serif text-[clamp(10rem,22vw,22rem)] leading-none tracking-[-0.06em] text-ivory-deep italic sm:left-8"
+            >
+              01
+            </span>
+            {/* The photo sits as a plate, close to its native size (the
+                source is ~685 px wide), instead of being stretched full bleed. */}
+            <div className="relative flex-1">
+              <div className="absolute inset-x-5 top-16 bottom-4 overflow-hidden border border-ink bg-ivory-deep sm:inset-x-8 sm:top-24 lg:inset-x-12 lg:top-20 lg:bottom-5">
+                <StorePhotoImage
+                  photo={photo}
+                  sizes="(min-width: 64rem) 44vw, 100vw"
+                  priority
+                />
+              </div>
+            </div>
+            <figcaption
+              data-hero="caption"
+              className="relative mx-5 flex items-baseline justify-between gap-4 border-t border-ink bg-ivory py-3 font-mono text-[0.75rem] text-stone sm:mx-8"
+            >
+              <Link
+                href="/local"
+                className="group/link inline-flex items-center gap-1.5 hover:text-ink"
+              >
+                Fig. 01 — {photo.caption}
+                <ArrowUpRight
+                  aria-hidden
+                  className="size-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5"
+                  strokeWidth={1.6}
+                />
+              </Link>
+              <span className="text-ink">{site.location.city}</span>
+            </figcaption>
+          </figure>
+        )}
+
+        {!photo && product && image?.kind === "illustration" && (
           <figure
             data-hero="media"
             className="relative flex min-h-[30rem] flex-col overflow-hidden bg-ivory sm:min-h-[38rem] lg:col-span-6 lg:min-h-0"
@@ -369,6 +423,7 @@ function SplitCampaign({
 }) {
   const product = findProduct(ctx, block.productSlug);
   const image = product?.images[0];
+  const photo = block.photo ? storePhotos[block.photo] : undefined;
   const ink = block.tone === "ink";
   return (
     <ScrollReveal
@@ -381,7 +436,24 @@ function SplitCampaign({
           data-anim-mask
           className={`relative min-h-[22rem] overflow-hidden sm:min-h-[30rem] lg:min-h-[36rem] ${block.imageSide === "right" ? "lg:order-2" : ""} ${ink ? "bg-[#1f1e1b]" : "bg-ivory-deep"}`}
         >
-          {image?.kind === "illustration" && (
+          {photo && (
+            <div data-anim-zoom className="absolute inset-0">
+              <div
+                className={`absolute inset-5 overflow-hidden border sm:inset-10 lg:inset-12 ${ink ? "border-white/25" : "border-ink"}`}
+              >
+                <div
+                  data-parallax="10"
+                  className="absolute -inset-y-[6%] inset-x-0"
+                >
+                  <StorePhotoImage
+                    photo={photo}
+                    sizes="(min-width: 64rem) 44vw, 100vw"
+                  />
+                </div>
+              </div>
+            </div>
+          )}
+          {!photo && image?.kind === "illustration" && (
             <div data-anim-zoom className="absolute inset-0">
               <div
                 data-parallax="10"
@@ -399,11 +471,19 @@ function SplitCampaign({
               </div>
             </div>
           )}
-          <span
-            className={`label absolute bottom-3 left-3 border px-1.5 py-1 text-[0.5625rem] ${ink ? "border-white/20 text-ivory/70" : "border-rule bg-paper/90 text-stone"}`}
-          >
-            Ilustración temporal
-          </span>
+          {photo ? (
+            <span
+              className={`absolute bottom-0 left-5 font-mono text-[0.6875rem] leading-[1.25rem] sm:left-10 lg:left-12 lg:leading-[3rem] ${ink ? "text-ivory/70" : "text-stone"}`}
+            >
+              {photo.caption}
+            </span>
+          ) : (
+            <span
+              className={`label absolute bottom-3 left-3 border px-1.5 py-1 text-[0.5625rem] ${ink ? "border-white/20 text-ivory/70" : "border-rule bg-paper/90 text-stone"}`}
+            >
+              Ilustración temporal
+            </span>
+          )}
         </div>
         <div className="flex flex-col justify-center px-5 py-12 sm:px-10 lg:px-16 lg:py-20">
           <p
@@ -597,7 +677,13 @@ async function Brands({
   );
 }
 
-function StoreIntro({ title }: { title: string }) {
+function StoreIntro({
+  block,
+}: {
+  block: Extract<HomeBlock, { type: "store" }>;
+}) {
+  const { title } = block;
+  const photo = block.photo ? storePhotos[block.photo] : undefined;
   const rows: [string, string][] = [
     ["Ciudad", `${site.location.city}, ${site.location.province}`],
     ["Dirección", site.location.address ?? PENDING],
@@ -624,6 +710,19 @@ function StoreIntro({ title }: { title: string }) {
             Información del local{" "}
             <ArrowRight aria-hidden className="size-4" strokeWidth={1.6} />
           </Link>
+          {photo && (
+            <figure className="mt-10 max-w-[24rem]">
+              <div
+                className="relative overflow-hidden border border-ink bg-ink"
+                style={{ aspectRatio: `${photo.width} / ${photo.height}` }}
+              >
+                <StorePhotoImage photo={photo} sizes="24rem" />
+              </div>
+              <figcaption className="mt-2 font-mono text-[0.75rem] text-stone">
+                {photo.caption}
+              </figcaption>
+            </figure>
+          )}
         </div>
         <dl className="border-t border-ink lg:col-span-6 lg:col-start-7">
           {rows.map(([k, v]) => (

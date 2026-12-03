@@ -180,8 +180,12 @@ test("commerce interactions do not replay homepage animations", async ({ page })
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("/");
   await expect(page.locator('[data-hero="cta"]').first()).toHaveAttribute("data-anim-done", /.*/, { timeout: 5000 });
-  // Client navigation only: the hero plays once per page load.
-  await page.getByRole("link", { name: "Ver Fender Player II Stratocaster" }).click();
+  // Client navigation only: the hero plays once per page load. The hero is a
+  // store photo since RFC-005.1, so enter the product from its rail card.
+  const card = page.locator(`main a[href="${STRAT}"]`).first();
+  // The rail is below the fold and reveals on scroll.
+  await card.evaluate((el) => el.scrollIntoView({ block: "center" }));
+  await card.click();
   await expect(page).toHaveURL(new RegExp(STRAT));
   await addButton(page).click();
   await expect(cartLink(page)).toHaveAttribute("data-count", "1");
