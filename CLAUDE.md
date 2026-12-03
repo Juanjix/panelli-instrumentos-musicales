@@ -5,7 +5,7 @@ A commercial demo storefront for a musical-instrument store in Bahía Blanca. Re
 ## Work in RFCs
 
 - Each RFC is implemented, validated and documented. Then **stop and wait for explicit approval**. Never start the next RFC on your own.
-- Status: RFC-001 to RFC-004 are approved. RFC-005 (release), RFC-005.1 (real store photos) and RFC-005.3 (design skills setup) wait for approval. RFC-006 (Visual Identity & Art Direction V2) needs explicit approval before it starts. The demo is feature-complete: only fixes, docs and deployment from here, unless an RFC says otherwise.
+- Status: RFC-001 to RFC-004 and RFC-005.3 are approved. RFC-005 (release) and RFC-005.1 (real store photos) wait for approval. RFC-006.1 (art-direction exploration, prototypes only in `docs/design/rfc-006.1/`) waits for approval; RFC-006.2 (production implementation) must not start without it. The demo is feature-complete: only fixes, docs and deployment from here, unless an RFC says otherwise.
 - Each RFC report goes in `docs/rfc/RFC-xxx-*.md`, and its evidence in `docs/evidence/rfc-xxx/`. Report only results from commands that were actually run.
 - Commit locally after validation. The remote is `origin` = https://github.com/Juanjix/panelli-instrumentos-musicales (public; owner-managed), default branch `main`. Never force-push, rewrite pushed history, change visibility or put tokens in remote URLs.
 - Deployment target: Vercel (Next.js defaults, Node 22 via `engines`/`.nvmrc`, pinned pnpm, no env vars). The presenter's guide is `docs/DEMO_GUIDE.md`.
