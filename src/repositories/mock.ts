@@ -3,26 +3,14 @@ import { products } from "@/data/mock/products";
 import { brands, categories } from "@/data/mock/taxonomy";
 import { collections, COLLECTION_MIN_PRODUCTS } from "@/data/mock/merchandising";
 import { runCatalogQuery } from "@/lib/catalog";
+import { collectionProducts } from "@/lib/collections";
 import { buildSkuIndex } from "@/domain/cart";
 import type { CatalogRepository } from "./types";
 
 const all: readonly Product[] = products;
 const lookup = { categories, brands };
 
-function applyRule(rule: CollectionRule): Product[] {
-  switch (rule.type) {
-    case "flag":
-      return all.filter((p) => p[rule.flag]);
-    case "manual":
-      return rule.productIds
-        .map((id) => all.find((p) => p.id === id))
-        .filter((p): p is Product => Boolean(p));
-    case "priceAtLeast":
-      return all.filter((p) => p.price >= rule.min).sort((a, b) => b.price - a.price);
-    case "categories":
-      return all.filter((p) => (rule.categories as readonly string[]).includes(p.category));
-  }
-}
+const applyRule = (rule: CollectionRule) => collectionProducts(all, rule);
 
 const countBy = (pred: (p: Product) => boolean) => all.filter(pred).length;
 

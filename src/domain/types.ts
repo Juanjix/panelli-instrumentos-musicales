@@ -120,6 +120,12 @@ export interface ProductVariant {
   appearance?: VariantAppearance;
 }
 
+/**
+ * Storefront visibility. `published` is the default when absent (seed data).
+ * Drafts and archived products are not listed and cannot be bought.
+ */
+export type Publication = "published" | "draft" | "archived";
+
 export interface Product {
   id: string;
   sku: string;
@@ -142,6 +148,7 @@ export interface Product {
   newArrival: boolean;
   /** ISO date used for "Novedades" sorting. */
   addedAt: string;
+  publication?: Publication;
 }
 
 export type StockLevel = "in" | "low" | "out";
@@ -170,6 +177,8 @@ export interface CatalogQuery {
   maxPrice?: ARS;
   inStockOnly?: boolean;
   sort?: SortKey;
+  /** 1-based results page. */
+  page?: number;
 }
 
 export interface FacetCount {

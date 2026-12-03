@@ -1,0 +1,9 @@
+sku,nombre,marca,categoria,subcategoria,modelo,precio,stock,descripcion,publicado,destacado,novedad
+DEMO-GT-101,Marca Demo Estudio 101,Marca Demo,Guitarras,Guitarras eléctricas,Estudio 101,845000,4,Producto ficticio de demostración.,si,,si
+DEMO-BJ-201,Marca Demo Grave 4,marca-demo,bajos,electricos,Grave 4,790000,2,Producto ficticio de demostración.,si,,
+DEMO-PD-301,Marca Demo Eco Corto,Marca Demo,Pedales y efectos,Delay,Eco Corto,98000,10,Producto ficticio de demostración.,,,
+DEMO-AC-401,Marca Demo Cuerdas 010 para eléctrica,Marca Demo,accesorios,cuerdas,Cuerdas 010,6500,0,,no,,
+PNL-0003,,,,,,1249000,6,,,,
+PNL-0005,,,,,,,3,,,,
+PNL-0001-01,,,,,,2350000,2,,,,
+PNL-0006,,,,,,230000,14,,,,

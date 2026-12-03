@@ -4,6 +4,8 @@ Storefront de demostración para una tienda de instrumentos de Bahía Blanca. No
 
 **Precios, stock y pedidos son ilustrativos. No hay base de datos, pagos ni autenticación.**
 
+La administración de demostración está en `/admin`. Es pública y no es un panel seguro. Los cambios (productos, precios, stock, importaciones) se guardan solo en el navegador de quien los hace y se ven en la tienda de ese mismo navegador. «Restablecer datos de demostración» vuelve al catálogo original.
+
 ## Desarrollo
 
 ```bash
@@ -14,6 +16,7 @@ pnpm lint
 pnpm typecheck
 pnpm test:e2e     # Playwright contra el build de producción
 pnpm assets:manifest
+pnpm fixtures:import   # regenera las planillas de ejemplo de /admin/importar
 ```
 
 Si el CDN de Playwright no está disponible, `PW_CHROMIUM_PATH=/ruta/a/chrome pnpm test:e2e`.
@@ -27,7 +30,11 @@ Si el CDN de Playwright no está disponible, `PW_CHROMIUM_PATH=/ruta/a/chrome pn
 - `src/lib/catalog.ts`: búsqueda, filtros, facetas y orden (puros, en el servidor; estado en la URL).
 - `src/domain/cart.ts`, `src/domain/order.ts`: carrito y pedidos de demostración (lógica pura, sin React).
 - `src/stores/cart-store.ts`: estado del carrito (Zustand, persistido y versionado en localStorage).
-- `src/repositories/orders.ts`: contrato `OrderRepository` (pedidos de demo en el navegador; lo leerá la administración de RFC-004).
+- `src/repositories/orders.ts`: contrato `OrderRepository` (pedidos de demo en el navegador, leídos también por la administración).
+- `src/app/(tienda)/` y `src/app/admin/`: rutas de la tienda y de la administración, cada una con su layout.
+- `src/domain/catalog.ts`, `src/stores/catalog-store.ts`: catálogo efectivo (semilla + cambios locales validados).
+- `src/domain/import.ts`, `src/lib/spreadsheet.ts`: importación CSV/XLSX (esquema, validación, vista previa).
+- `public/demo/importacion/`: planillas de ejemplo con datos ficticios.
 - `src/config/commerce.ts`: métodos de entrega y pago simulados, costos ilustrativos.
 - `src/components/`: layout (header, mega menú, nav móvil), catálogo, ficha, portada, media.
 - `CLAUDE.md`: convenciones del proyecto para trabajar con Claude.

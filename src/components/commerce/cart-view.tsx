@@ -6,12 +6,15 @@ import { useState } from "react";
 import { cartErrorMessage, resolveCart, type ResolvedLine, type SkuIndex } from "@/domain/cart";
 import { formatARS } from "@/lib/format";
 import { useCartStore } from "@/stores/cart-store";
+import { useEffectiveCatalog } from "@/stores/use-effective-catalog";
 import { ProductImage } from "@/components/media/product-image";
 
 const BUTTON = "inline-flex min-h-12 items-center justify-center gap-2 px-6 text-[0.9375rem] font-medium";
 
-export function CartView({ index }: { index: SkuIndex }) {
-  const hydrated = useCartStore((s) => s.hydrated);
+/** Prices and stock come from the effective demo catalogue, never from the stored cart. */
+export function CartView() {
+  const { hydrated: catalogReady, skuIndex: index } = useEffectiveCatalog();
+  const hydrated = useCartStore((s) => s.hydrated) && catalogReady;
   const lines = useCartStore((s) => s.lines);
   const [message, setMessage] = useState<string | null>(null);
 

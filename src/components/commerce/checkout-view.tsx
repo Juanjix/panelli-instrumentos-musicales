@@ -11,17 +11,20 @@ import {
   type DeliveryMethodId,
   type PaymentMethodId,
 } from "@/config/commerce";
-import { resolveCart, type SkuIndex } from "@/domain/cart";
+import { resolveCart } from "@/domain/cart";
 import { buildDemoOrder, newOrderId, quoteCart } from "@/domain/order";
 import { formatARS } from "@/lib/format";
 import { getOrderRepository } from "@/repositories/orders";
 import { useCartStore } from "@/stores/cart-store";
+import { useCatalogStore } from "@/stores/catalog-store";
+import { useEffectiveCatalog } from "@/stores/use-effective-catalog";
 
 const BUTTON = "inline-flex min-h-12 items-center justify-center gap-2 px-6 text-[0.9375rem] font-medium";
 
-export function CheckoutView({ index }: { index: SkuIndex }) {
+export function CheckoutView() {
   const router = useRouter();
-  const hydrated = useCartStore((s) => s.hydrated);
+  const { hydrated: catalogReady, skuIndex: index } = useEffectiveCatalog();
+  const hydrated = useCartStore((s) => s.hydrated) && catalogReady;
   const lines = useCartStore((s) => s.lines);
   const clear = useCartStore((s) => s.clear);
   const [delivery, setDelivery] = useState<DeliveryMethodId>("retiro");
@@ -86,7 +89,7 @@ export function CheckoutView({ index }: { index: SkuIndex }) {
     setError(null);
 
     // Revalidate against the current catalogue, never the stored values.
-    const quote = quoteCart(useCartStore.getState().lines, index, delivery);
+    const quote = quoteCart(useCartStore.getState().lines, useCatalogStore.getState().skuIndex, delivery);
     if (!quote.ok) {
       busy.current = false;
       setError(

@@ -21,7 +21,8 @@ function useCatalogNavigation(basePath: string, fixedCategory: boolean, query: C
   const [pending, startTransition] = useTransition();
   const [optimistic, setOptimistic] = useOptimistic(query);
   const go = (q: CatalogQuery) => {
-    const params = toSearchParams(q, fixedCategory).toString();
+    // Any filter or sort change goes back to the first page.
+    const params = toSearchParams({ ...q, page: undefined }, fixedCategory).toString();
     startTransition(() => {
       setOptimistic(q);
       router.push(params ? `${basePath}?${params}` : basePath, { scroll: false });

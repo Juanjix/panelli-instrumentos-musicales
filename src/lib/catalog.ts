@@ -31,6 +31,15 @@ function toPrice(v: string | undefined): number | undefined {
   return Number.isFinite(n) && n > 0 ? n : undefined;
 }
 
+function toPage(v: string | undefined): number | undefined {
+  if (!v || !/^\d{1,4}$/.test(v)) return undefined;
+  const n = Number(v);
+  return n > 1 ? n : undefined;
+}
+
+/** Results per catalogue page. The seed fits in one page; large imports paginate. */
+export const PAGE_SIZE = 48;
+
 export function parseCatalogParams(
   params: RawSearchParams,
   validCategories: readonly string[],
@@ -51,6 +60,7 @@ export function parseCatalogParams(
     maxPrice: toPrice(first(params.max)),
     inStockOnly: first(params.stock) === "1",
     sort: SORT_OPTIONS.some((o) => o.value === sort) ? (sort as SortKey) : "relevancia",
+    page: toPage(first(params.pagina)),
   };
 }
 
@@ -65,6 +75,7 @@ export function toSearchParams(query: CatalogQuery, omitCategory = false): URLSe
   if (query.maxPrice) p.set("max", String(query.maxPrice));
   if (query.inStockOnly) p.set("stock", "1");
   if (query.sort && query.sort !== "relevancia") p.set("orden", query.sort);
+  if (query.page && query.page > 1) p.set("pagina", String(query.page));
   return p;
 }
 

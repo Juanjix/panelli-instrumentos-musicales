@@ -15,14 +15,17 @@ export interface OrderRepository {
    */
   create(order: DemoOrder): { order: DemoOrder; created: boolean };
   get(id: string): DemoOrder | null;
-  /** Newest first. */
+  /** Newest first. Corrupt stored entries are skipped, never thrown. */
   list(): DemoOrder[];
+  /** Removes every demo order (used by the admin demo reset). */
+  clear(): void;
 }
 
 /** Minimal storage surface (window.localStorage or an in-memory fake). */
 export interface KeyValueStorage {
   getItem(key: string): string | null;
   setItem(key: string, value: string): void;
+  removeItem(key: string): void;
 }
 
 export const ORDERS_STORAGE_KEY = "panelli:demo-orders";
@@ -65,6 +68,9 @@ export function createLocalOrderRepository(storage: KeyValueStorage): OrderRepos
     },
     list() {
       return read(storage).sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+    },
+    clear() {
+      storage.removeItem(ORDERS_STORAGE_KEY);
     },
   };
 }

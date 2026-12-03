@@ -12,6 +12,8 @@ import { Price } from "@/components/ui/price";
 import { StockIndicator } from "@/components/ui/stock";
 import { HeroMotion } from "@/components/motion/hero-motion";
 import { ScrollReveal } from "@/components/motion/scroll-reveal";
+import { EffectiveCount } from "@/components/catalog/effective-count";
+import { EffectiveProductList } from "@/components/catalog/effective-product-list";
 
 type Ctx = { products: readonly Product[]; brands: readonly Brand[] };
 const brandName = (ctx: Ctx, slug: string) =>
@@ -65,7 +67,7 @@ function SectionHead({
   kicker: string;
   title: string;
   href?: string;
-  linkLabel?: string;
+  linkLabel?: React.ReactNode;
 }) {
   return (
     <ScrollReveal
@@ -107,8 +109,8 @@ function Hero({
   // "Guitarras, amplificadores y" -> ["Guitarras,", "amplificadores y"] + accent line.
   const lines = block.title.split(/(?<=,)\s+/);
   const categoryCount = new Set(ctx.products.map((p) => p.category)).size;
-  const facts = [
-    [String(ctx.products.length), "productos"],
+  const facts: [React.ReactNode, string][] = [
+    [<EffectiveCount key="n" fallback={ctx.products.length} pad={false} />, "productos"],
     [pad2(categoryCount), "categorías"],
     ["ARS", "precios en pesos"],
   ];
@@ -293,7 +295,7 @@ async function CategoryIndex({ title }: { title: string }) {
                     {c.name}
                   </span>
                   <span className="font-mono text-[0.6875rem] text-stone tabular">
-                    {pad2(c.productCount)}
+                    <EffectiveCount fallback={c.productCount} category={c.slug} />
                     <span className="sr-only"> productos</span>
                   </span>
                   <ArrowRight
@@ -321,30 +323,38 @@ async function CollectionRail({
   const data = await getCatalog().getCollection(block.collectionSlug);
   if (!data) return null;
   const items = data.products.slice(0, 4);
+  const listClassName =
+    "no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:ml-[calc((100%+2rem)/6)] lg:grid-cols-4";
+  const itemClassName = "w-[68vw] shrink-0 snap-start xs:w-[56vw] sm:w-auto";
+  const sizes = "(min-width: 64rem) 18vw, (min-width: 40rem) 45vw, 68vw";
   return (
     <section className="container-taller border-t border-rule py-14 sm:py-16">
       <SectionHead
         kicker={block.kicker}
         title={block.title}
         href={`/colecciones/${data.collection.slug}`}
-        linkLabel={`Ver los ${data.products.length}`}
+        linkLabel={
+          <>
+            Ver los <EffectiveCount fallback={data.products.length} rule={data.collection.rule} pad={false} />
+          </>
+        }
       />
       <ScrollReveal variant="products">
-        <ul className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-6 sm:overflow-visible sm:px-0 lg:ml-[calc((100%+2rem)/6)] lg:grid-cols-4">
-          {items.map((p) => (
-            <li
-              key={p.id}
-              data-anim
-              className="w-[68vw] shrink-0 snap-start xs:w-[56vw] sm:w-auto"
-            >
-              <ProductCard
-                product={p}
-                brand={{ name: brandName(ctx, p.brandSlug) }}
-                sizes="(min-width: 64rem) 18vw, (min-width: 40rem) 45vw, 68vw"
-              />
-            </li>
-          ))}
-        </ul>
+        <EffectiveProductList
+          rule={data.collection.rule}
+          limit={4}
+          listClassName={listClassName}
+          itemClassName={itemClassName}
+          sizes={sizes}
+        >
+          <ul className={listClassName}>
+            {items.map((p) => (
+              <li key={p.id} data-anim className={itemClassName}>
+                <ProductCard product={p} brand={{ name: brandName(ctx, p.brandSlug) }} sizes={sizes} />
+              </li>
+            ))}
+          </ul>
+        </EffectiveProductList>
       </ScrollReveal>
     </section>
   );

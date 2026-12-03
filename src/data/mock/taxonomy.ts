@@ -98,4 +98,6 @@ export const brands = [
   { slug: "zildjian", name: "Zildjian" },
   { slug: "daddario", name: "D'Addario" },
   { slug: "vic-firth", name: "Vic Firth" },
+  // Fictional brand for spreadsheet-import demos (RFC-004). Hidden while it has no products.
+  { slug: "marca-demo", name: "Marca Demo" },
 ] as const satisfies readonly Brand[];

@@ -30,7 +30,7 @@ function readOrders(): string {
 
 /** Read-only storage over one snapshot, so lookups go through the repository. */
 function snapshotStorage(raw: string) {
-  return { getItem: () => raw || null, setItem: () => {} };
+  return { getItem: () => raw || null, setItem: () => {}, removeItem: () => {} };
 }
 
 /**

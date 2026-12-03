@@ -5,7 +5,7 @@ A commercial demo storefront for a musical-instrument store in Bahía Blanca. Re
 ## Work in RFCs
 
 - Each RFC is implemented, validated and documented. Then **stop and wait for explicit approval**. Never start the next RFC on your own.
-- Status: RFC-001, RFC-002 and RFC-003.1 are approved. RFC-003 (commerce) is the latest. RFC-004 (administration) has not started. Some items are already noted for RFC-005.
+- Status: RFC-001 to RFC-003 are approved. RFC-004 (administration) is the latest. RFC-005 has not started; items for it are noted at the end of RFC-004.
 - Each RFC report goes in `docs/rfc/RFC-xxx-*.md`, and its evidence in `docs/evidence/rfc-xxx/`. Report only results from commands that were actually run.
 - Commit locally after validation. There is no GitHub repository, because the environment blocks creating it.
 
@@ -34,6 +34,19 @@ A commercial demo storefront for a musical-instrument store in Bahía Blanca. Re
   - Respect `prefers-reduced-motion`.
   - Don't animate catalog results or commerce UI.
 - Server pages pass serializable data to client components. Never pass callbacks across that boundary.
+- Route groups (RFC-004):
+  - The storefront is `src/app/(tienda)/`, with `StorefrontShell`.
+  - The admin is `src/app/admin/`, with `AdminShell`.
+  - The root layout holds only html/body, `MotionScript` and `CartHydrator`. Don't put store chrome there.
+- Effective catalogue (RFC-004):
+  - The seed in `src/data/mock/` is immutable and is what the server renders.
+  - Admin edits live in a validated, versioned localStorage overlay (`panelli:catalog`), owned by `src/stores/catalog-store.ts`.
+  - Write only through `commit()`, which sanitizes and writes atomically; check its result.
+  - Client code reads `useEffectiveCatalog()`: `published` and `skuIndex` for selling, `all` for the admin.
+  - Storefront islands must render the server children until `active` (hydrated and overlay non-empty), then recompute with the same pure functions. Never read localStorage in Server Components.
+- Inventory rule: for variant products, parent price = minimum variant price and parent stock = sum (`normalizeProduct`). Archived products are never sold. Orders are snapshots and are never rewritten.
+- Admin UI: compact Taller tables (`src/components/admin/ui.tsx`), no dashboard templates. The "acceso público, no es un panel seguro" notice must stay visible. Reset removes only `panelli:*` keys.
+- Import: `src/domain/import.ts` is pure; `src/lib/spreadsheet.ts` reads files locally (Papa Parse, read-excel-file). SKU is the upsert key. Never write partially. Regenerate fixtures with `pnpm fixtures:import`; fixture data must stay fictional ("Marca Demo").
 
 ## Design
 
@@ -51,4 +64,5 @@ PW_CHROMIUM_PATH=/path/to/chrome BASE_URL=http://localhost:3000 pnpm test:e2e
   - `domain`: pure tests, no browser.
   - `desktop`: 1440 px.
   - `mobile`: 375 px.
-- Also check 320, 375, 390, 768, 1024 and 1440 px for horizontal overflow, console errors and hydration errors.
+- Also check 320, 375, 390, 768, 1024 and 1440 px for horizontal overflow, console errors and hydration errors, on storefront and admin routes, with a local overlay loaded.
+- Don't run Prettier over the repo (there is no config; it reformats unrelated files).

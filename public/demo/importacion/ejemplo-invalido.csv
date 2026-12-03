@@ -1,0 +1,10 @@
+sku,nombre,marca,categoria,subcategoria,modelo,precio,stock,descripcion,publicado,destacado,novedad
+DEMO-X-1,Marca Demo Duplicada A,Marca Demo,Guitarras,Guitarras eléctricas,Dup A,500000,1,,,,
+DEMO-X-1,Marca Demo Duplicada B,Marca Demo,Guitarras,Guitarras eléctricas,Dup B,510000,1,,,,
+DEMO-X-2,Marca Demo Precio con decimales,Marca Demo,Guitarras,Guitarras clásicas,Decimal,"12.500,50",3,,,,
+DEMO-X-3,Marca Demo Precio no numérico,Marca Demo,Teclados,Pianos digitales,Texto,abc,2,,,,
+PNL-0008,,,,,,2290000,-2,,,,
+DEMO-X-4,Marca Inexistente Uno,Marca Inexistente,Audio,Micrófonos,Uno,120000,5,,,,
+DEMO-X-5,Marca Demo Sin precio,Marca Demo,Audio,interfaces,Sin precio,,5,,,,
+DEMO-X-6,Marca Demo Subcategoría ajena,Marca Demo,Bajos,Delay,Ajena,300000,1,,,,
+PNL-0010,,,,,,905000,4,,,,

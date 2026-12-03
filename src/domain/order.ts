@@ -128,31 +128,52 @@ export function buildDemoOrder(
   };
 }
 
-const isInt = (n: unknown): n is number => typeof n === "number" && Number.isInteger(n) && n >= 0;
+const isMoney = (n: unknown): n is number => typeof n === "number" && Number.isSafeInteger(n) && n >= 0;
+const isQty = (n: unknown): n is number => typeof n === "number" && Number.isSafeInteger(n) && n > 0;
+const nonEmpty = (v: unknown): v is string => typeof v === "string" && v.trim().length > 0;
+const ORDER_ID = /^DEMO-\d{6}-[A-Z0-9]{4,12}$/;
+const ISO_DATE = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
-/** Structural check for orders read back from storage. */
+function isOrderLine(x: unknown): x is DemoOrderLine {
+  if (!x || typeof x !== "object") return false;
+  const l = x as Record<string, unknown>;
+  return (
+    nonEmpty(l.sku) &&
+    nonEmpty(l.productId) &&
+    (l.variantId === undefined || nonEmpty(l.variantId)) &&
+    nonEmpty(l.name) &&
+    (l.variantLabel === undefined || nonEmpty(l.variantLabel)) &&
+    isQty(l.quantity) &&
+    isMoney(l.unitPrice) &&
+    isMoney(l.subtotal) &&
+    l.subtotal === l.unitPrice * l.quantity
+  );
+}
+
+/**
+ * Strict structural check for orders read back from storage: identifiers,
+ * timestamps, enums, positive quantities, whole-peso amounts and internally
+ * consistent totals. Anything else is ignored by the repository.
+ */
 export function isDemoOrder(x: unknown): x is DemoOrder {
   if (!x || typeof x !== "object") return false;
   const o = x as Record<string, unknown>;
+  if (o.schemaVersion !== ORDER_SCHEMA_VERSION || o.status !== "demo") return false;
+  if (!nonEmpty(o.id) || !ORDER_ID.test(o.id) || !nonEmpty(o.checkoutKey)) return false;
+  if (!nonEmpty(o.createdAt) || !ISO_DATE.test(o.createdAt) || Number.isNaN(Date.parse(o.createdAt))) return false;
+  const pay = o.payment as Record<string, unknown> | null | undefined;
+  if (!pay || !paymentMethods.some((p) => p.id === pay.method) || pay.status !== "simulado-sin-cobro" || !nonEmpty(pay.label))
+    return false;
+  const del = o.delivery as Record<string, unknown> | null | undefined;
+  if (!del || !deliveryMethods.some((d) => d.id === del.method) || !nonEmpty(del.label)) return false;
+  const cust = o.customer as Record<string, unknown> | null | undefined;
+  if (!cust || cust.fictional !== true || !nonEmpty(cust.name)) return false;
+  if (!Array.isArray(o.lines) || o.lines.length === 0 || !o.lines.every(isOrderLine)) return false;
+  const lines = o.lines as DemoOrderLine[];
+  if (!isQty(o.units) || !isMoney(o.subtotal) || !isMoney(o.shippingCost) || !isMoney(o.total)) return false;
   return (
-    o.schemaVersion === ORDER_SCHEMA_VERSION &&
-    typeof o.id === "string" &&
-    typeof o.checkoutKey === "string" &&
-    typeof o.createdAt === "string" &&
-    o.status === "demo" &&
-    Array.isArray(o.lines) &&
-    o.lines.every(
-      (l: unknown) =>
-        !!l &&
-        typeof (l as DemoOrderLine).sku === "string" &&
-        typeof (l as DemoOrderLine).name === "string" &&
-        isInt((l as DemoOrderLine).quantity) &&
-        isInt((l as DemoOrderLine).unitPrice),
-    ) &&
-    isInt(o.subtotal) &&
-    isInt(o.shippingCost) &&
-    isInt(o.total) &&
-    !!o.payment &&
-    !!o.delivery
+    o.units === lines.reduce((s, l) => s + l.quantity, 0) &&
+    o.subtotal === lines.reduce((s, l) => s + l.subtotal, 0) &&
+    o.total === o.subtotal + o.shippingCost
   );
 }

@@ -13,6 +13,8 @@ import { StockIndicator } from "@/components/ui/stock";
 interface Props {
   product: Product;
   brandName: string;
+  /** Draft or archived in the demo catalogue: shown, but not purchasable. */
+  unavailable?: boolean;
 }
 
 type Feedback = { kind: "ok" | "error"; text: string } | null;
@@ -28,10 +30,11 @@ function swatch(v: ProductVariant) {
     : { background: a.swatch };
 }
 
-export function ProductExperience({ product, brandName }: Props) {
+export function ProductExperience({ product, brandName, unavailable = false }: Props) {
   const variants = product.variants ?? [];
   const [variantId, setVariantId] = useState(variants[0]?.id);
-  const variant = variants.find((v) => v.id === variantId);
+  // Falls back to the first variant if the catalogue changed under the selection.
+  const variant = variants.find((v) => v.id === variantId) ?? variants[0];
   const images = variant?.images ?? product.images;
   const stock = variant ? variant.stock : totalStock(product);
   const price = variant?.price ?? product.price;
@@ -70,7 +73,7 @@ export function ProductExperience({ product, brandName }: Props) {
         <h1 className="mt-3 font-serif text-h1">{product.model}</h1>
         <p className="mt-3 font-mono text-[0.6875rem] text-stone">SKU {sku}</p>
         <div className="mt-6 flex flex-wrap items-baseline gap-x-6 gap-y-2 border-t border-ink pt-5">
-          <p className="font-mono text-[1.625rem] tabular" aria-label={`Precio ${formatARS(price)}`}>
+          <p className="font-mono text-[1.625rem] tabular" aria-label={`Precio ${formatARS(price)}`} data-testid="product-price">
             {formatARS(price)}
           </p>
           <StockIndicator stock={stock} className="text-[0.875rem]" />
@@ -97,7 +100,7 @@ export function ProductExperience({ product, brandName }: Props) {
                     type="radio"
                     name="variante"
                     value={v.id}
-                    checked={v.id === variantId}
+                    checked={v.id === variant?.id}
                     onChange={() => {
                       setVariantId(v.id);
                       setQty(1);
@@ -125,7 +128,12 @@ export function ProductExperience({ product, brandName }: Props) {
           </fieldset>
         )}
 
-        {stock > 0 && purchasable ? (
+        {unavailable ? (
+          <div className="mt-8 border-t border-ink pt-5" data-testid="product-unavailable">
+            <p className="font-medium">Este producto no está disponible para la venta.</p>
+            <p className="mt-1 text-[0.875rem] text-stone">Fue retirado del catálogo de la demo. Mirá otras opciones en el catálogo.</p>
+          </div>
+        ) : stock > 0 && purchasable ? (
           <div className="mt-8">
             <div className="flex flex-wrap items-stretch gap-3">
               <div className="flex items-center border border-ink" role="group" aria-label="Cantidad">

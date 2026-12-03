@@ -37,7 +37,8 @@ export function PageHeader({
   crumbs: Crumb[];
   title: string;
   description?: string;
-  count?: number;
+  /** A number, or a node that renders it (e.g. a client count). */
+  count?: number | React.ReactNode;
 }) {
   return (
     <div className="pt-6 pb-7 sm:pt-8">
@@ -47,7 +48,7 @@ export function PageHeader({
           {title}
           {count !== undefined && (
             <sup className="ml-3 align-top font-mono text-[0.8125rem] tracking-normal text-stone">
-              {String(count).padStart(2, "0")}
+              {typeof count === "number" ? String(count).padStart(2, "0") : count}
             </sup>
           )}
         </h1>
