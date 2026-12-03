@@ -8,7 +8,7 @@ import { defineConfig, devices } from "@playwright/test";
 const executablePath = process.env.PW_CHROMIUM_PATH || undefined;
 
 export default defineConfig({
-  testDir: "tests/e2e",
+  testDir: "tests",
   fullyParallel: true,
   reporter: [["list"]],
   use: {
@@ -16,8 +16,10 @@ export default defineConfig({
     launchOptions: { executablePath },
   },
   projects: [
-    { name: "desktop", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
-    { name: "mobile", use: { ...devices["Pixel 7"], viewport: { width: 375, height: 812 } } },
+    // Pure domain tests: no browser, run once.
+    { name: "domain", testDir: "tests/domain" },
+    { name: "desktop", testDir: "tests/e2e", use: { ...devices["Desktop Chrome"], viewport: { width: 1440, height: 900 } } },
+    { name: "mobile", testDir: "tests/e2e", use: { ...devices["Pixel 7"], viewport: { width: 375, height: 812 } } },
   ],
   webServer: process.env.BASE_URL
     ? undefined

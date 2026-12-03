@@ -98,6 +98,17 @@ export type ImageAsset =
       alt: string;
     };
 
+/**
+ * How a variant is represented in selectors, independent of its images:
+ * swapping illustrations for photographs must not change the swatch.
+ */
+export interface VariantAppearance {
+  /** Main swatch colour (hex). */
+  swatch: string;
+  /** Optional second colour, drawn as a burst for sunburst finishes. */
+  swatchAccent?: string;
+}
+
 export interface ProductVariant {
   id: string;
   sku: string;
@@ -106,6 +117,7 @@ export interface ProductVariant {
   price: ARS;
   stock: number;
   images: readonly ImageAsset[];
+  appearance?: VariantAppearance;
 }
 
 export interface Product {

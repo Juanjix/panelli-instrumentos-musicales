@@ -4,6 +4,7 @@ import { SiteHeader } from "@/components/layout/site-header";
 import { SiteFooter } from "@/components/layout/site-footer";
 import { newsreader, plexMono, plexSans } from "./fonts";
 import { MotionScript } from "@/components/motion/motion-script";
+import { CartHydrator } from "@/components/commerce/cart-hydrator";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <SiteHeader />
         <main id="contenido">{children}</main>
         <SiteFooter />
+        <CartHydrator />
       </body>
     </html>
   );

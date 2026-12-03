@@ -6,6 +6,7 @@ import type {
   Product,
   ProductVariant,
   Spec,
+  VariantAppearance,
 } from "../../domain/types.ts";
 
 /**
@@ -55,6 +56,7 @@ function variant(
   label: string,
   price: number,
   stock: number,
+  appearance: VariantAppearance,
   palette: FinishPalette,
   views: readonly ArtView[] = GUITAR_VIEWS,
 ): ProductVariant {
@@ -65,6 +67,7 @@ function variant(
     label,
     price,
     stock,
+    appearance,
     images: art(id, name, kind, palette, views, label),
   };
 }
@@ -77,18 +80,18 @@ const strat = variant.bind(null, "pnl-0001", "Fender Player II Stratocaster", "o
 const lp = variant.bind(null, "pnl-0002", "Gibson Les Paul Standard '50s", "singlecut");
 
 const stratVariants = [
-  strat(1, "3-Color Sunburst", 2390000, 2, SUNBURST),
-  strat(2, "Polar White", 2390000, 1, { primary: "#ECE9DF", trim: "#1B1A18" }),
-  strat(3, "Black", 2390000, 0, { primary: "#1B1A18", trim: "#EFEBE1" }),
+  strat(1, "3-Color Sunburst", 2390000, 2, { swatch: "#1C130D", swatchAccent: "#C9802F" }, SUNBURST),
+  strat(2, "Polar White", 2390000, 1, { swatch: "#ECE9DF" }, { primary: "#ECE9DF", trim: "#1B1A18" }),
+  strat(3, "Black", 2390000, 0, { swatch: "#1B1A18" }, { primary: "#1B1A18", trim: "#EFEBE1" }),
 ];
 
 const lpVariants = [
-  lp(1, "Heritage Cherry Sunburst", 6950000, 1, {
+  lp(1, "Heritage Cherry Sunburst", 6950000, 1, { swatch: "#4A0F0C", swatchAccent: "#C24A2B" }, {
     primary: "#4A0F0C",
     secondary: "#C24A2B",
     trim: "#E8DCC0",
   }),
-  lp(2, "Tobacco Burst", 6950000, 0, { primary: "#22140B", secondary: "#B06A2C", trim: "#E8DCC0" }),
+  lp(2, "Tobacco Burst", 6950000, 0, { swatch: "#22140B", swatchAccent: "#B06A2C" }, { primary: "#22140B", secondary: "#B06A2C", trim: "#E8DCC0" }),
 ];
 
 export const products = [

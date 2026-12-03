@@ -3,6 +3,7 @@ import { products } from "@/data/mock/products";
 import { brands, categories } from "@/data/mock/taxonomy";
 import { collections, COLLECTION_MIN_PRODUCTS } from "@/data/mock/merchandising";
 import { runCatalogQuery } from "@/lib/catalog";
+import { buildSkuIndex } from "@/domain/cart";
 import type { CatalogRepository } from "./types";
 
 const all: readonly Product[] = products;
@@ -25,7 +26,13 @@ function applyRule(rule: CollectionRule): Product[] {
 
 const countBy = (pred: (p: Product) => boolean) => all.filter(pred).length;
 
+const brandName = (slug: string) => brands.find((b) => b.slug === slug)?.name ?? "";
+const skuIndex = buildSkuIndex(all, brandName);
+
 export const mockCatalogRepository: CatalogRepository = {
+  async getSkuIndex() {
+    return skuIndex;
+  },
   async listCategories() {
     return categories.map((c) => ({ ...c, productCount: countBy((p) => p.category === c.slug) }));
   },

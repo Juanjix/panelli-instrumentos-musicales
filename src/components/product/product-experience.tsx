@@ -1,37 +1,34 @@
 "use client";
 
-import { useRef, useState } from "react";
-import { Expand, Minus, Plus, X } from "lucide-react";
+import { useMemo, useRef, useState } from "react";
+import Link from "next/link";
+import { ArrowRight, Expand, Minus, Plus, X } from "lucide-react";
 import type { ImageAsset, Product, ProductVariant } from "@/domain/types";
+import { cartErrorMessage, purchasablesFor, type SkuIndex } from "@/domain/cart";
 import { formatARS, totalStock } from "@/lib/format";
+import { useCartStore } from "@/stores/cart-store";
 import { ProductImage } from "@/components/media/product-image";
 import { StockIndicator } from "@/components/ui/stock";
-
-/** Line item handed to the cart in RFC-003. */
-export interface CartLineInput {
-  productId: string;
-  variantId?: string;
-  sku: string;
-  quantity: number;
-}
 
 interface Props {
   product: Product;
   brandName: string;
-  /** Integration point for RFC-003. Without it, purchase is shown as not yet enabled. */
-  onAddToCart?: (line: CartLineInput) => void;
 }
 
+type Feedback = { kind: "ok" | "error"; text: string } | null;
+
+/** Swatch from the variant's appearance metadata, never from its images. */
 function swatch(v: ProductVariant) {
-  const img = v.images[0];
-  if (img?.kind !== "illustration") return { background: "#EDEAE1" };
-  const { primary, secondary } = img.palette;
-  return secondary
-    ? { background: `radial-gradient(circle at 50% 55%, ${secondary} 0 40%, ${primary} 100%)` }
-    : { background: primary };
+  const a = v.appearance;
+  if (!a) return { background: "#EDEAE1" };
+  return a.swatchAccent
+    ? {
+        background: `radial-gradient(circle at 50% 55%, ${a.swatchAccent} 0 40%, ${a.swatch} 100%)`,
+      }
+    : { background: a.swatch };
 }
 
-export function ProductExperience({ product, brandName, onAddToCart }: Props) {
+export function ProductExperience({ product, brandName }: Props) {
   const variants = product.variants ?? [];
   const [variantId, setVariantId] = useState(variants[0]?.id);
   const variant = variants.find((v) => v.id === variantId);
@@ -39,8 +36,31 @@ export function ProductExperience({ product, brandName, onAddToCart }: Props) {
   const stock = variant ? variant.stock : totalStock(product);
   const price = variant?.price ?? product.price;
   const sku = variant?.sku ?? product.sku;
+  const index = useMemo<SkuIndex>(
+    () => Object.fromEntries(purchasablesFor(product, brandName).map((i) => [i.sku, i])),
+    [product, brandName],
+  );
+  const purchasable = Boolean(index[sku]);
+  const inCart = useCartStore((s) => (s.hydrated ? (s.lines.find((l) => l.sku === sku)?.quantity ?? 0) : 0));
+  const add = useCartStore((s) => s.add);
+  const remaining = Math.max(stock - inCart, 0);
   const [qty, setQty] = useState(1);
-  const safeQty = Math.min(Math.max(qty, 1), Math.max(stock, 1));
+  const safeQty = Math.min(Math.max(qty, 1), Math.max(remaining, 1));
+  const [feedback, setFeedback] = useState<Feedback>(null);
+
+  function addToCart() {
+    const result = add(sku, safeQty, index);
+    if (result.ok) {
+      const label = variant ? ` (${variant.label})` : "";
+      setFeedback({
+        kind: "ok",
+        text: `Agregaste ${safeQty} ${safeQty === 1 ? "unidad" : "unidades"} de ${product.model}${label} al carrito.`,
+      });
+      setQty(1);
+    } else {
+      setFeedback({ kind: "error", text: cartErrorMessage(result.error) });
+    }
+  }
 
   return (
     <div className="grid gap-y-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-8">
@@ -81,6 +101,7 @@ export function ProductExperience({ product, brandName, onAddToCart }: Props) {
                     onChange={() => {
                       setVariantId(v.id);
                       setQty(1);
+                      setFeedback(null);
                     }}
                     className="peer sr-only"
                   />
@@ -104,51 +125,78 @@ export function ProductExperience({ product, brandName, onAddToCart }: Props) {
           </fieldset>
         )}
 
-        {stock > 0 ? (
-          <div className="mt-8 flex flex-wrap items-stretch gap-3">
-            <div className="flex items-center border border-ink" role="group" aria-label="Cantidad">
+        {stock > 0 && purchasable ? (
+          <div className="mt-8">
+            <div className="flex flex-wrap items-stretch gap-3">
+              <div className="flex items-center border border-ink" role="group" aria-label="Cantidad">
+                <button
+                  type="button"
+                  onClick={() => setQty(safeQty - 1)}
+                  disabled={safeQty <= 1}
+                  className="grid size-12 place-items-center disabled:text-rule"
+                  aria-label="Restar una unidad"
+                >
+                  <Minus aria-hidden className="size-4" strokeWidth={1.6} />
+                </button>
+                <output
+                  aria-live="polite"
+                  aria-label="Cantidad a agregar"
+                  className="w-10 text-center font-mono tabular"
+                >
+                  {safeQty}
+                </output>
+                <button
+                  type="button"
+                  onClick={() => setQty(safeQty + 1)}
+                  disabled={safeQty >= remaining}
+                  className="grid size-12 place-items-center disabled:text-rule"
+                  aria-label="Sumar una unidad"
+                >
+                  <Plus aria-hidden className="size-4" strokeWidth={1.6} />
+                </button>
+              </div>
               <button
                 type="button"
-                onClick={() => setQty(safeQty - 1)}
-                disabled={safeQty <= 1}
-                className="grid size-12 place-items-center disabled:text-rule"
-                aria-label="Restar una unidad"
+                onClick={addToCart}
+                className="min-h-12 flex-1 bg-ink px-6 text-[0.9375rem] font-medium text-paper hover:bg-copper-text"
               >
-                <Minus aria-hidden className="size-4" strokeWidth={1.6} />
-              </button>
-              <output aria-live="polite" className="w-10 text-center font-mono tabular">
-                {safeQty}
-              </output>
-              <button
-                type="button"
-                onClick={() => setQty(safeQty + 1)}
-                disabled={safeQty >= stock}
-                className="grid size-12 place-items-center disabled:text-rule"
-                aria-label="Sumar una unidad"
-              >
-                <Plus aria-hidden className="size-4" strokeWidth={1.6} />
+                Agregar al carrito
               </button>
             </div>
-            <button
-              type="button"
-              disabled={!onAddToCart}
-              aria-describedby={onAddToCart ? undefined : "compra-pendiente"}
-              onClick={() => onAddToCart?.({ productId: product.id, variantId: variant?.id, sku, quantity: safeQty })}
-              className="min-h-12 flex-1 bg-ink px-6 text-[0.9375rem] font-medium text-paper hover:bg-copper-text disabled:cursor-not-allowed disabled:bg-stone"
-            >
-              Agregar al carrito
-            </button>
-            {!onAddToCart && (
-              <p id="compra-pendiente" className="w-full text-[0.8125rem] text-stone">
-                El carrito y el checkout simulado se habilitan en la próxima etapa de la demo.
+            {inCart > 0 && (
+              <p className="mt-3 text-[0.8125rem] text-stone">
+                Ya tenés {inCart} {inCart === 1 ? "unidad" : "unidades"} en el carrito
+                {remaining === 0 ? ": es todo el stock disponible." : "."}
               </p>
             )}
+            <div aria-live="polite" role="status" className="empty:hidden">
+              {feedback && (
+                <p
+                  className={`mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1 border-l-2 py-1 pl-3 text-[0.875rem] ${
+                    feedback.kind === "ok" ? "border-copper-text" : "border-ink"
+                  }`}
+                >
+                  <span>{feedback.text}</span>
+                  {feedback.kind === "ok" && (
+                    <Link
+                      href="/carrito"
+                      className="inline-flex items-center gap-1.5 border-b border-copper pb-0.5 font-medium"
+                    >
+                      Ver carrito
+                      <ArrowRight aria-hidden className="size-3.5" strokeWidth={1.6} />
+                    </Link>
+                  )}
+                </p>
+              )}
+            </div>
           </div>
         ) : (
           <div className="mt-8 border-t border-ink pt-5">
             <p className="font-medium">Sin stock por el momento.</p>
             <p className="mt-1 text-[0.875rem] text-stone">
-              {variants.length > 1 ? "Probá con otro acabado o consultá en el local." : "Consultá disponibilidad en el local."}
+              {variants.length > 1
+                ? "Probá con otro acabado o consultá en el local."
+                : "Consultá disponibilidad en el local."}
             </p>
           </div>
         )}

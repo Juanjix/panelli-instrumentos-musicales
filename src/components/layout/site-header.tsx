@@ -1,11 +1,11 @@
 import Link from "next/link";
-import { ShoppingBag } from "lucide-react";
 import { site } from "@/config/site";
 import { getNavigation } from "@/lib/navigation";
 import { DemoNotice } from "@/components/ui/demo-notice";
 import { MegaMenu } from "./mega-menu";
 import { MobileNav } from "./mobile-nav";
 import { SearchForm } from "./search-form";
+import { CartLink } from "@/components/commerce/cart-link";
 
 export async function SiteHeader() {
   const nav = await getNavigation();
@@ -28,13 +28,7 @@ export async function SiteHeader() {
             <Link href="/local" className="hidden min-h-11 items-center text-[0.875rem] hover:text-copper-text lg:flex">
               El local
             </Link>
-            <Link
-              href="/carrito"
-              className="-mr-2 flex min-h-11 min-w-11 items-center justify-center gap-2 px-2 text-[0.875rem] hover:text-copper-text"
-            >
-              <ShoppingBag aria-hidden className="size-5" strokeWidth={1.5} />
-              <span className="sr-only lg:not-sr-only">Carrito</span>
-            </Link>
+            <CartLink />
           </div>
           <SearchForm id="buscar-header-movil" className="col-span-3 mt-2 lg:hidden" />
         </div>
