@@ -5,7 +5,7 @@ A commercial demo storefront for a musical-instrument store in Bahía Blanca. Re
 ## Work in RFCs
 
 - Each RFC is implemented, validated and documented. Then **stop and wait for explicit approval**. Never start the next RFC on your own.
-- Status: RFC-001 to RFC-004 are approved. RFC-005 (release) and RFC-005.1 (real store photos) wait for approval. The demo is feature-complete: only fixes, docs and deployment from here, unless an RFC says otherwise.
+- Status: RFC-001 to RFC-004 are approved. RFC-005 (release), RFC-005.1 (real store photos) and RFC-005.3 (design skills setup) wait for approval. RFC-006 (Visual Identity & Art Direction V2) needs explicit approval before it starts. The demo is feature-complete: only fixes, docs and deployment from here, unless an RFC says otherwise.
 - Each RFC report goes in `docs/rfc/RFC-xxx-*.md`, and its evidence in `docs/evidence/rfc-xxx/`. Report only results from commands that were actually run.
 - Commit locally after validation. The remote is `origin` = https://github.com/Juanjix/panelli-instrumentos-musicales (public; owner-managed), default branch `main`. Never force-push, rewrite pushed history, change visibility or put tokens in remote URLs.
 - Deployment target: Vercel (Next.js defaults, Node 22 via `engines`/`.nvmrc`, pinned pnpm, no env vars). The presenter's guide is `docs/DEMO_GUIDE.md`.
@@ -54,7 +54,36 @@ A commercial demo storefront for a musical-instrument store in Bahía Blanca. Re
 
 ## Design
 
-Use the approved "Taller" direction: paper and ivory surfaces, ink rules, copper accent, Newsreader plus IBM Plex. Avoid generic dashboard styling, card grids, gradients and extra animation. Don't redesign approved screens.
+The current approved direction is "Taller": paper and ivory surfaces, ink rules, copper accent, Newsreader plus IBM Plex. Avoid generic dashboard styling, card grids, gradients and extra animation. Taller is not immutable: an approved design RFC may revise typography, colours, tokens and composition. Without one, don't redesign approved screens.
+
+## Design Skills and Workflow
+
+Installed in RFC-005.3 with project scope. Both load at session start, so restart after changing them.
+
+- **Frontend Design** (`frontend-design@anthropic-plugin-directory`, v1.1.1, enabled in `.claude/settings.json`). Invoke with `/frontend-design:frontend-design <brief>`.
+  - **Leads creative exploration**: visual identity, art direction, typography, colour systems, layout and composition, and distinctive implementation.
+  - Use it at the start of a design RFC, before writing UI code.
+- **Impeccable** (official skill files from `pbakaus/impeccable` v4.13.1, copied to `.claude/skills/impeccable`; no hooks, no subagents). Invoke with `/impeccable <command> <target>`, e.g. `critique`, `audit`, `polish`, `typeset`, `colorize`, `layout`.
+  - **Evaluates and refines**: critique, quality and accessibility audits, consistency, generic-pattern detection, final polish.
+  - Use it on implemented screens, one narrow target at a time.
+  - Its `scripts/impeccable` launcher downloads a checksummed engine binary from GitHub releases on first use. Run it only through normal Bash approval.
+  - Don't enable `/impeccable hooks on`, `live` mode or `init`/`document` (which write `PRODUCT.md`/`DESIGN.md`) unless an approved RFC asks for it.
+
+Workflow for a design RFC:
+1. Explore with Frontend Design, grounded in the real store, products and photos.
+2. Implement.
+3. Run `/impeccable critique` and `/impeccable audit` on the changed surfaces.
+4. Fix what is ranked first.
+5. Validate as below.
+
+Precedence when instructions conflict:
+1. Explicit owner requirements.
+2. Approved project constraints (this file, the RFCs).
+3. Functional and security requirements.
+4. Frontend Design, for creative exploration.
+5. Impeccable, for evaluation and refinement.
+
+The skills never override business data rules, architecture, commerce or admin behaviour, accessibility or the validation suite. Avoid generic AI aesthetics: no template hero, stat strip, gradient accent or card grid by default. Every choice must come from the store's own world.
 
 ## Validation
 

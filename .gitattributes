@@ -1,0 +1,3 @@
+# Vendored official skill files (RFC-005.3): keep bytes exactly as upstream.
+# The sh launcher breaks with CRLF line endings.
+.claude/skills/** -text

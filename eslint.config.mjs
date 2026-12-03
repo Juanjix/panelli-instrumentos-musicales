@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // Vendored Claude Code skills (RFC-005.3), not application code.
+    ".claude/**",
   ]),
 ]);
 
