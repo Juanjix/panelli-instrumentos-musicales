@@ -1,0 +1,109 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ */
+/* TALLER · design tokens                                              */
+/* Contrast (WCAG 2.x): ink/paper 17.3:1 · stone/paper 5.4:1 ·          */
+/* stone/ivory 4.7:1 · copper-text/paper 5.5:1 · copper-text/ivory 4.8:1 */
+/* ------------------------------------------------------------------ */
+@theme {
+  --color-paper: #fafaf7;
+  --color-ivory: #edeae1;
+  --color-ivory-deep: #e4e0d4;
+  --color-ink: #161614;
+  --color-stone: #6b675e;
+  --color-rule: #d8d4c8;
+  --color-copper: #bd6240;
+  --color-copper-text: #a14f2e;
+  --color-ok: #2f5d3a;
+
+  --font-serif: var(--font-newsreader), "Iowan Old Style", Georgia, serif;
+  --font-sans: var(--font-plex-sans), "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, Menlo, monospace;
+
+  --text-display: clamp(2.75rem, 1.6rem + 4.6vw, 6rem);
+  --text-display--line-height: 0.96;
+  --text-display--letter-spacing: -0.025em;
+  --text-h1: clamp(2.25rem, 1.6rem + 2.6vw, 4.25rem);
+  --text-h1--line-height: 1;
+  --text-h1--letter-spacing: -0.02em;
+  --text-h2: clamp(1.75rem, 1.35rem + 1.6vw, 2.75rem);
+  --text-h2--line-height: 1.05;
+  --text-h2--letter-spacing: -0.015em;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.4;
+  --text-label--letter-spacing: 0.08em;
+
+  --breakpoint-xs: 26rem;
+
+  --ease-taller: cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: 9rem;
+  }
+  body {
+    @apply bg-paper text-ink font-sans antialiased;
+    font-feature-settings: "kern";
+  }
+  ::selection {
+    background: var(--color-copper);
+    color: var(--color-paper);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-copper-text);
+    outline-offset: 3px;
+  }
+  dialog::backdrop {
+    background: rgb(22 22 20 / 0.45);
+  }
+}
+
+@layer utilities {
+  .art * {
+    vector-effect: non-scaling-stroke;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .label {
+    font-family: var(--font-mono);
+    font-size: var(--text-label);
+    line-height: var(--text-label--line-height);
+    letter-spacing: var(--text-label--letter-spacing);
+    text-transform: uppercase;
+  }
+  .container-taller {
+    width: 100%;
+    max-width: 90rem;
+    margin-inline: auto;
+    padding-inline: 1.25rem;
+  }
+  @media (min-width: 48rem) {
+    .container-taller {
+      padding-inline: 2rem;
+    }
+  }
+  @media (min-width: 80rem) {
+    .container-taller {
+      padding-inline: 3rem;
+    }
+  }
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
